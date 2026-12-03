@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from './api'
 import { formatNumber } from '../utils/format'
-import { brands } from '../data/brands'
+import { useProducts } from '../context/ProductsContext'
 
 const STATUS_STYLES = {
   active: 'bg-[#E5F3E8] text-[#1F6B35]',
@@ -75,6 +75,7 @@ function SkeletonRows() {
 }
 
 export default function ProductsList() {
+  const { brands } = useProducts()
   const navigate = useNavigate()
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)

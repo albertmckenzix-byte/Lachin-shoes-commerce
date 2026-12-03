@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown, Minus, Plus, Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { brands } from '../data/brands'
+import { useProducts } from '../context/ProductsContext'
 import { formatPrice } from '../utils/format'
 import { toPersianDigits } from '../utils/toPersianDigits'
 
@@ -23,6 +23,7 @@ export default function FilterPanel({
   variant = 'sidebar',
 }) {
   const { t } = useTranslation()
+  const { brands } = useProducts()
 
   // Sidebar accordions: all open by default, toggle independently
   const [sidebarExpanded, setSidebarExpanded] = useState({
@@ -214,7 +215,7 @@ export default function FilterPanel({
                             count === 0 ? 'text-gray-400' : 'text-black font-normal'
                           }`}
                         >
-                          {t(`brands.${b.key}`)}
+                          {t(`brands.${b.key}`, { defaultValue: b.name })}
                         </span>
                       </div>
                       <span className={`text-[13px] ${count === 0 ? 'text-gray-400' : 'text-black'}`}>
@@ -446,7 +447,7 @@ export default function FilterPanel({
                           count === 0 ? 'text-gray-400' : 'text-black'
                         }`}
                       >
-                        {t(`brands.${b.key}`)} ({toPersianDigits(count)})
+                        {t(`brands.${b.key}`, { defaultValue: b.name })} ({toPersianDigits(count)})
                       </span>
                     </label>
                   )

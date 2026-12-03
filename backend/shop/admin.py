@@ -1,10 +1,17 @@
 from django.contrib import admin
 
 from .models import (
-    Product, ProductImage, ProductSize,
+    Brand, Product, ProductImage, ProductSize,
     StoreSettings, Coupon, Customer, CustomerAddress,
     Order, OrderItem, OrderStatusLog, ContactMessage,
 )
+
+
+@admin.register(Brand)
+class BrandAdmin(admin.ModelAdmin):
+    list_display = ('key', 'name', 'created_at')
+    search_fields = ('key', 'name')
+    prepopulated_fields = {'key': ('name',)}
 
 
 # ---------------------------------------------------------------------------

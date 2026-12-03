@@ -2,22 +2,19 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Menu, X } from 'lucide-react'
 import { useAuth } from './AuthContext'
-import { ORDERS } from '../data/orders'
-
-// Count orders with status "new" for the sidebar badge
-const NEW_ORDERS_COUNT = ORDERS.filter((o) => o.status === 'new').length
+import { api } from './api'
 
 const NAV_ITEMS = [
   { label: 'داشبورد', to: '/admin/dashboard' },
   { label: 'محصولات', to: '/admin/products' },
-  { label: 'سفارش‌ها', to: '/admin/orders', badge: NEW_ORDERS_COUNT },
+  { label: 'سفارش‌ها', to: '/admin/orders', badgeKey: 'newOrders' },
   { label: 'مشتریان', to: '/admin/customers' },
   { label: 'نظرات و امتیازها', to: '/admin/reviews' },
   { label: 'کدهای تخفیف', to: '/admin/coupons' },
   { label: 'تنظیمات', to: '/admin/settings' },
 ]
 
-function NavItems({ onNavigate }) {
+function NavItems({ onNavigate, badges = {} }) {
   const location = useLocation()
   return (
     <nav className="flex flex-col gap-1">
@@ -34,6 +31,7 @@ function NavItems({ onNavigate }) {
           )
         }
         const active = location.pathname.startsWith(item.to)
+        const badgeCount = item.badgeKey ? badges[item.badgeKey] : null
         return (
           <NavLink
             key={item.label}
@@ -46,14 +44,14 @@ function NavItems({ onNavigate }) {
             }
           >
             <span>{item.label}</span>
-            {item.badge != null && item.badge > 0 && (
+            {badgeCount != null && badgeCount > 0 && (
               <span
                 className={`min-w-[20px] rounded-full px-1.5 py-px text-center text-[11px] font-bold leading-5 ${
                   active ? 'bg-[#111] text-white' : 'bg-white text-[#111]'
                 }`}
-                aria-label={`${item.badge} سفارش جدید`}
+                aria-label={`${badgeCount} سفارش جدید`}
               >
-                {item.badge}
+                {badgeCount}
               </span>
             )}
           </NavLink>
@@ -67,6 +65,21 @@ export default function AdminLayout() {
   const { username, logout } = useAuth()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [newOrdersCount, setNewOrdersCount] = useState(0)
+
+  useEffect(() => {
+    let active = true
+    api('/admin/dashboard/')
+      .then((data) => {
+        if (active && data && data.ordersByStatus) {
+          setNewOrdersCount(data.ordersByStatus.new || 0)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     let meta = document.querySelector('meta[name="robots"]')
@@ -113,7 +126,7 @@ export default function AdminLayout() {
           </button>
         </div>
         <div className={menuOpen ? 'block' : 'hidden min-[900px]:block'}>
-          <NavItems onNavigate={() => setMenuOpen(false)} />
+          <NavItems onNavigate={() => setMenuOpen(false)} badges={{ newOrders: newOrdersCount }} />
           <div className="mt-4 flex items-center justify-between border-t border-white/10 px-1 pt-4 min-[900px]:hidden">
             <span className="truncate text-sm text-[#C9C9C9]">{username}</span>
             <button

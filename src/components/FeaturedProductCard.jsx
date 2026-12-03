@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Heart } from 'lucide-react'
-import { featuredProduct } from '../data/products'
+import { useProducts } from '../context/ProductsContext'
 import { useCart } from '../contexts/CartContext'
 import { useWishlist } from '../contexts/WishlistContext'
 import { formatPrice } from '../utils/format'
@@ -11,17 +11,20 @@ import { getBadgeLabel } from './ProductCard'
 
 export default function FeaturedProductCard({ product, variant = 'default', className = '' }) {
   const { t, i18n } = useTranslation()
+  const { products } = useProducts()
   const { addItem } = useCart()
   const { isFavorite, toggleFavorite } = useWishlist()
-  const data = product || featuredProduct
+  const [added, setAdded] = useState(false)
+
+  const data = product || products.find((p) => p.bestSeller) || products[0]
+  if (!data) return null
+
   const { nameKey, price, oldPrice, badge, slug } = data
   const isFav = isFavorite(slug || data.id)
   const imageUrl = getProductImage(data)
-  const displayName = data.name || t(nameKey)
+  const displayName = data.name || (nameKey ? t(nameKey) : '')
   const isRTL = i18n.language === 'fa'
   const badgeLabel = getBadgeLabel(badge, t)
-
-  const [added, setAdded] = useState(false)
 
   const handleAddToCart = (e) => {
     e.stopPropagation()
@@ -32,7 +35,7 @@ export default function FeaturedProductCard({ product, variant = 'default', clas
 
   return (
     <div
-      className={`relative z-40 max-md:absolute max-md:bottom-20 max-md:end-9 max-md:start-auto w-[440px] max-md:w-[min(300px,calc(100%-32px))] h-[225px] max-md:h-[150px] flex flex-row gap-3.5 max-md:gap-2 rounded-md max-md:rounded p-2 max-md:p-1.5 overflow-hidden bg-[#F5F3EE]/95 backdrop-blur-md border border-white/70 shadow-[0_8px_30px_rgba(0,0,0,0.15)] text-[#111] ${className}`}
+      className={`relative z-40 max-md:absolute max-md:bottom-6 max-md:end-4 max-md:start-auto w-[440px] max-md:w-[min(310px,calc(100%-32px))] h-[225px] max-md:h-[146px] flex flex-row gap-3.5 max-md:gap-2 rounded-md max-md:rounded p-2 max-md:p-1.5 overflow-hidden bg-[#F5F3EE]/95 backdrop-blur-md border border-white/70 shadow-[0_8px_30px_rgba(0,0,0,0.15)] text-[#111] ${className}`}
     >
       <Link
         to={`/product/${slug}`}

@@ -11,7 +11,7 @@ import { formatNumber } from '../utils/format'
 import SearchOverlay from './SearchOverlay'
 
 const HEADER_HEIGHT = 56
-const ANNOUNCEMENT_BAR_HEIGHT = 23
+const ANNOUNCEMENT_BAR_HEIGHT = 28
 
 export default function Header() {
   const { t } = useTranslation()
@@ -63,42 +63,42 @@ export default function Header() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [isHome, location.pathname])
 
-  const topPosition = isHome ? (scrolledPastAnnouncement ? 'top-0' : 'top-[23px]') : 'top-0'
+  const topPosition = isHome ? 'top-[28px] sm:top-[24px]' : 'top-0'
   const positionClass = isHome ? 'fixed' : 'relative'
 
   return (
     <header
-      className={`${positionClass} inset-x-0 z-50 h-[56px] px-5 flex items-center transition-colors duration-300 ${topPosition} ${isOverHero ? 'bg-transparent' : 'bg-white border-b border-[#E5E5E5]'}`}
+      className={`${positionClass} inset-x-0 z-50 h-[64px] sm:h-[56px] px-4 sm:px-5 flex items-center transition-colors duration-300 ${topPosition} ${isOverHero ? 'bg-transparent' : 'bg-white border-b border-[#E5E5E5]'}`}
     >
       <div dir="ltr" className="w-full flex items-center justify-between">
-        <Link to="/" className={`text-[22px] font-medium ${isOverHero ? 'text-white' : 'text-black'}`}>
+        <Link to="/" className={`text-[27px] sm:text-[22px] font-medium ${isOverHero ? 'text-white' : 'text-black'}`}>
           <bdi dir="ltr" className="inline-block">{t('header.brand')}</bdi>
         </Link>
-        <div className="flex items-center gap-[14px]">
+        <div className="flex items-center gap-[18px] sm:gap-[14px]">
           <button
-            className={`p-1 ${isOverHero ? 'text-white' : 'text-black'}`}
+            className={`p-1.5 sm:p-1 ${isOverHero ? 'text-white' : 'text-black'}`}
             aria-label={t('header.search')}
             onClick={openSearch}
           >
-            <Search size={20} strokeWidth={1.5} />
+            <Search className="w-[26px] h-[26px] sm:w-[20px] sm:h-[20px]" strokeWidth={1.6} />
           </button>
           <button
             type="button"
-            className={`relative p-1 transition-transform active:scale-95 ${
+            className={`relative p-1.5 sm:p-1 transition-transform active:scale-95 ${
               isOverHero ? 'text-white' : 'text-black'
             }`}
             aria-label={t('header.favorites')}
             onClick={toggleFavorites}
           >
             <Heart
-              size={20}
-              strokeWidth={1.5}
+              className="w-[26px] h-[26px] sm:w-[20px] sm:h-[20px]"
+              strokeWidth={1.6}
               fill={favCount > 0 ? (isOverHero ? '#fff' : '#000') : 'none'}
               color={isOverHero ? '#fff' : '#000'}
             />
             {favCount > 0 && (
               <span
-                className={`absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold ${
+                className={`absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 flex h-[20px] w-[20px] sm:h-4 sm:w-4 items-center justify-center rounded-full text-[11px] sm:text-[9px] font-bold ${
                   isOverHero ? 'bg-white text-black' : 'bg-black text-white'
                 }`}
               >
@@ -108,11 +108,11 @@ export default function Header() {
           </button>
           <Link
             to="/checkout"
-            className={`relative p-1 ${isOverHero ? 'text-white' : 'text-black'}`}
+            className={`relative p-1.5 sm:p-1 ${isOverHero ? 'text-white' : 'text-black'}`}
             aria-label={t('header.cart')}
           >
-            <ShoppingBag size={20} strokeWidth={1.5} />
-            <span className={`absolute -top-1 -right-1 w-4 h-4 ${isOverHero ? 'bg-white text-black' : 'bg-black text-white'} text-[9px] font-bold rounded-full flex items-center justify-center`}>
+            <ShoppingBag className="w-[26px] h-[26px] sm:w-[20px] sm:h-[20px]" strokeWidth={1.6} />
+            <span className={`absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 w-[20px] h-[20px] sm:w-4 sm:h-4 ${isOverHero ? 'bg-white text-black' : 'bg-black text-white'} text-[11px] sm:text-[9px] font-bold rounded-full flex items-center justify-center`}>
               {formatNumber(count)}
             </span>
           </Link>
@@ -180,7 +180,7 @@ export default function Header() {
             </button>
           )}
 
-          <button dir="rtl" className={`pill ${isOverHero ? 'text-white border-white hover:bg-white hover:text-black' : 'text-black border-black hover:bg-black hover:text-white'}`} onClick={toggleMenu}>{t('header.menu')}</button>
+          <button dir="rtl" className={`pill max-sm:!px-5 max-sm:!py-2 max-sm:!text-[14px] ${isOverHero ? 'text-white border-white hover:bg-white hover:text-black' : 'text-black border-black hover:bg-black hover:text-white'}`} onClick={toggleMenu}>{t('header.menu')}</button>
         </div>
       </div>
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatNumber } from '../utils/format'
-import { ORDERS, STATUS_LABELS } from '../data/orders'
+import { STATUS_LABELS } from '../data/orders'
 import { api } from './api'
 
 // Stable "now" for date memos — computed once per module load, not per render
@@ -259,9 +259,9 @@ export default function Dashboard() {
   // Today's orders (always fixed to today regardless of range)
   const todayOrders = useMemo(() => {
     const todayStr = localDateStr(getNow())
-    const source = (dashData && Array.isArray(dashData.recentOrders) && dashData.recentOrders.length > 0)
+    const source = (dashData && Array.isArray(dashData.recentOrders))
       ? dashData.recentOrders
-      : ORDERS
+      : []
     return source.filter((o) => localDateStr(new Date(o.createdAt)) === todayStr)
   }, [dashData])
 
@@ -280,7 +280,7 @@ export default function Dashboard() {
     if (dashData && Array.isArray(dashData.recentOrders)) {
       return filterByRange(dashData.recentOrders, '7')
     }
-    return filterByRange(ORDERS, '7')
+    return []
   }, [dashData])
 
   const last7Sales = useMemo(() => {
@@ -295,7 +295,7 @@ export default function Dashboard() {
     if (dashData && dashData.ordersByStatus) {
       return (dashData.ordersByStatus.new || 0) + (dashData.ordersByStatus.processing || 0)
     }
-    return ORDERS.filter((o) => o.status === 'new' || o.status === 'processing').length
+    return 0
   }, [dashData])
 
   // KPI: low-stock products from API
@@ -322,16 +322,11 @@ export default function Dashboard() {
         }
       })
     }
-    return days.map((dateStr) => {
-      const sales = ORDERS.filter(
-        (o) => localDateStr(new Date(o.createdAt)) === dateStr
-      ).reduce((s, o) => s + o.total, 0)
-      return {
-        dateStr,
-        label: weekdayLabel(dateStr, dateStr === todayStr),
-        sales,
-      }
-    })
+    return days.map((dateStr) => ({
+      dateStr,
+      label: weekdayLabel(dateStr, dateStr === todayStr),
+      sales: 0,
+    }))
   }, [dashData])
 
   // Status breakdown (all orders)
@@ -339,28 +334,22 @@ export default function Dashboard() {
     if (dashData && dashData.ordersByStatus) {
       return dashData.ordersByStatus
     }
-    const counts = {}
-    for (const o of ORDERS) {
-      counts[o.status] = (counts[o.status] || 0) + 1
-    }
-    return counts
+    return {}
   }, [dashData])
 
   const totalOrdersCount = useMemo(() => {
     if (dashData && typeof dashData.totalOrders === 'number') {
       return dashData.totalOrders
     }
-    return ORDERS.length
+    return 0
   }, [dashData])
 
   // 5 most recent orders
   const recentOrders = useMemo(() => {
-    if (dashData && Array.isArray(dashData.recentOrders) && dashData.recentOrders.length > 0) {
+    if (dashData && Array.isArray(dashData.recentOrders)) {
       return dashData.recentOrders.slice(0, 5)
     }
-    return [...ORDERS]
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-      .slice(0, 5)
+    return []
   }, [dashData])
 
   const todayLabel = todayJalali()

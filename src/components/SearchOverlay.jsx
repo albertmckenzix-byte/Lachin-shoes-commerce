@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { useMenu } from '../contexts/MenuContext'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { formatPrice } from '../utils/format'
@@ -32,9 +32,10 @@ export default function SearchOverlay() {
 
   const results = debouncedQuery ? searchProducts(products, debouncedQuery, t) : []
 
-  const trendingProducts = TRENDING_SLUGS
+  const matchedTrending = TRENDING_SLUGS
     .map((slug) => products.find((p) => p.slug === slug))
     .filter(Boolean)
+  const trendingProducts = matchedTrending.length > 0 ? matchedTrending : products.slice(0, 5)
 
   const displayProducts = debouncedQuery ? results.slice(0, 8) : trendingProducts
   const showResults = !!debouncedQuery
@@ -134,27 +135,29 @@ export default function SearchOverlay() {
       inert={isSearchOpen ? false : true}
     >
       <div className="mx-auto w-[min(1040px,92%)] pt-[26px] pb-[80px]">
-        <div className="flex items-center gap-[20px]">
-          <div className="flex-1 h-[38px] border border-black relative flex items-center">
+        <div className="flex items-center gap-3">
+          <div className="flex-1 min-w-0 h-[42px] border border-black relative flex items-center">
             <input
               ref={inputRef}
               type="search"
               placeholder={t('search.placeholder')}
-              className="flex-1 h-full ps-10 pe-3 outline-none bg-transparent text-[14px]"
+              className="w-full min-w-0 h-full ps-10 pe-3 outline-none bg-transparent text-[14px]"
               autoComplete="off"
               enterKeyHint="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDownInput}
             />
-            <Search size={16} className="absolute start-3" />
+            <Search size={16} className="absolute start-3 pointer-events-none" />
           </div>
           <button
+            type="button"
             onClick={closeSearch}
-            className="text-[14px] text-black border-0 bg-transparent hover:underline cursor-pointer"
-            style={{ lineHeight: 1 }}
+            className="shrink-0 inline-flex items-center gap-1 px-3 h-[42px] rounded-full border border-black/20 text-[13px] font-medium text-black bg-white hover:bg-black hover:text-white transition-colors cursor-pointer"
+            aria-label={t('search.close')}
           >
-            {t('search.close')}
+            <X size={16} />
+            <span>{t('search.close')}</span>
           </button>
         </div>
 

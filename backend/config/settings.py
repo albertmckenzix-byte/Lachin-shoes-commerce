@@ -29,11 +29,19 @@ SECRET_KEY = os.environ.get(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = ['*'] if DEBUG else ['127.0.0.1', 'localhost', 'testserver']
+ALLOWED_HOSTS = (
+    ['*'] if DEBUG else [
+        'api.lachinshoes.ir',
+        'lachinshoes.ir',
+        'www.lachinshoes.ir',
+        'localhost',
+        '127.0.0.1',
+    ]
+)
 
 # Frontend & Backend Base URLs
-FRONTEND_URL = os.environ.get('FRONTEND_URL', 'http://localhost:5173')
-BACKEND_URL = os.environ.get('BACKEND_URL', 'http://localhost:8000')
+FRONTEND_URL = os.environ.get('FRONTEND_URL', 'https://lachinshoes.ir')
+BACKEND_URL = os.environ.get('BACKEND_URL', 'https://api.lachinshoes.ir')
 
 # Payment Gateway (Zarinpal)
 ZARINPAL_MERCHANT_ID = os.environ.get('ZARINPAL_MERCHANT_ID', '')
@@ -44,6 +52,13 @@ KAVENEGAR_API_KEY = os.environ.get('KAVENEGAR_API_KEY', '')
 
 CORS_ALLOWED_ORIGINS = [
     'http://localhost:5173',
+    'https://lachinshoes.ir',
+    'https://www.lachinshoes.ir',
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://lachinshoes.ir',
+    'https://www.lachinshoes.ir',
 ]
 
 # Allow the Vite dev server on any localhost port (dev only)
@@ -143,7 +158,8 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -171,3 +187,13 @@ REST_FRAMEWORK = {
         'coupon_check': '20/minute',
     },
 }
+# Production Security Settings
+SECURE_SSL_REDIRECT = True
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+

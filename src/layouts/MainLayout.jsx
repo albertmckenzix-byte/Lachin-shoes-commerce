@@ -7,7 +7,7 @@ import { Outlet } from 'react-router-dom'
 
 export default function MainLayout() {
   return (
-    <div dir="rtl">
+    <div dir="rtl" className="pt-[28px] sm:pt-[24px]">
       <AnnouncementBar />
       <Header />
       <MenuDrawer />

@@ -173,9 +173,8 @@ const handleChange = (field, value) => {
         {/* Heading - right aligned, letter-spacing 0, line-height 1.2 */}
         <div className="mb-[22px]">
           <h2
-            className="uppercase text-black text-end"
+            className="uppercase text-black text-start md:text-end text-[32px] md:text-[clamp(48px,8.4vw,170px)]"
             style={{
-              fontSize: 'clamp(48px, 8.4vw, 170px)',
               fontWeight: 900,
               letterSpacing: '0',
               lineHeight: '1.2',
@@ -486,10 +485,10 @@ const handleChange = (field, value) => {
             display: grid !important;
             grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
             grid-template-areas:
-              "info    info"
+              "form    form"
               "address phone"
               "hours   email"
-              "form    form" !important;
+              "info    info" !important;
             grid-template-rows: auto auto auto auto !important;
             column-gap: 20px !important;
             row-gap: 24px !important;

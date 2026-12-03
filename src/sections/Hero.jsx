@@ -8,7 +8,7 @@ export default function Hero() {
 
   return (
     <section
-      className="relative h-[calc(100vh-22px)] min-h-[600px] max-md:min-h-[640px] max-h-[900px] w-full overflow-hidden"
+      className="relative h-[calc(100svh-28px)] sm:h-[calc(100vh-24px)] min-h-[560px] max-md:min-h-[580px] max-h-[900px] w-full overflow-hidden"
       style={{ clipPath: 'inset(0)' }}
     >
       <img
@@ -18,7 +18,7 @@ export default function Hero() {
       />
       <div className="absolute inset-0 z-[1] bg-gradient-to-r from-black/50 via-black/10 to-transparent rtl:bg-gradient-to-l pointer-events-none" />
 
-      <div className="absolute inset-x-0 top-0 bottom-[130px] md:bottom-0 md:inset-y-0 start-0 z-10 flex flex-col justify-center items-start text-start ps-5 pe-5 md:pe-0">
+      <div className="absolute inset-x-0 top-0 bottom-[190px] md:bottom-0 md:inset-y-0 start-0 z-10 flex flex-col justify-center items-start text-start ps-5 pe-5 md:pe-0">
         <div className="flex flex-col items-start gap-[14px] text-white w-full">
           <h1
             className="font-extrabold leading-[1.3]"

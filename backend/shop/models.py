@@ -15,6 +15,18 @@ from shop.orders_models import (  # noqa: F401  – re-exported for migrations
 )
 
 
+class Brand(models.Model):
+    key = models.SlugField(max_length=50, unique=True)
+    name = models.CharField(max_length=100)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['id']
+
+    def __str__(self):
+        return self.name
+
+
 class Product(models.Model):
     BRAND_CHOICES = [
         ('adidas', 'adidas'),
@@ -32,7 +44,7 @@ class Product(models.Model):
 
     slug = models.SlugField(max_length=200, unique=True)
     name = models.CharField(max_length=200)
-    maker_brand = models.CharField(max_length=50, choices=BRAND_CHOICES)
+    maker_brand = models.CharField(max_length=50)
     genders = models.JSONField(default=list)
     categories = models.JSONField(default=list)
     tags = models.JSONField(default=list)

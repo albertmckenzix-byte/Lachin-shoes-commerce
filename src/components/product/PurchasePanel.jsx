@@ -87,32 +87,34 @@ export default function PurchasePanel({ product }) {
     <>
       <SizeSelector product={product} selectedUsSize={selectedSize} onSizeChange={handleSizeChange} showError={showSizeError} errorRef={sizeErrorRef} />
 
-      <div className="mt-[30px]">
-        <h3 className="text-[18px] font-semibold text-black mb-[14px]">
-          {t('purchasePanel.quantity')}
-        </h3>
-        <QuantityStepper value={quantity} onChange={setQuantity} min={1} max={maxQuantity} />
-      </div>
+      <div className="mt-[30px] max-w-[650px] flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h3 className="text-[18px] font-semibold text-black mb-[14px]">
+            {t('purchasePanel.quantity')}
+          </h3>
+          <QuantityStepper value={quantity} onChange={setQuantity} min={1} max={maxQuantity} />
+        </div>
 
-      <div className="mt-[30px] flex items-baseline gap-[12px] flex-wrap">
-        <span className="text-[28px] font-semibold text-black">
-          {formatPrice(displayPrice)}
-        </span>
-        {displayOldPrice && (
-          <>
-            <span className="text-[14px] text-gray-500 line-through">
-              {formatPrice(displayOldPrice)}
-            </span>
-            <span className="px-[8px] py-[2px] text-[10px] font-medium uppercase bg-[#FFC83D] text-black rounded-[3px]">
-              {t('purchasePanel.saleBadge')}
-            </span>
-          </>
-        )}
+        <div className="flex items-baseline gap-[12px] flex-wrap">
+          <span className="text-[28px] font-semibold text-black">
+            {formatPrice(displayPrice)}
+          </span>
+          {displayOldPrice && (
+            <>
+              <span className="text-[14px] text-gray-500 line-through">
+                {formatPrice(displayOldPrice)}
+              </span>
+              <span className="px-[8px] py-[2px] text-[10px] font-medium uppercase bg-[#FFC83D] text-black rounded-[3px]">
+                {t('purchasePanel.saleBadge')}
+              </span>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="mt-[14px] bg-[#FAFAFA] border border-[#EEEEEE] rounded-[4px] p-[14px_16px]">
         <div className="text-[14px] font-semibold text-black mb-[4px]">
-          {t('purchasePanel.freeShippingTitle')}
+          {t('purchasePanel.freeShippingTitle', { amount: '۵ میلیون تومان' })}
         </div>
         <div className="text-[11px] text-[#8a8a8a]">
           {t('purchasePanel.freeShippingText')}

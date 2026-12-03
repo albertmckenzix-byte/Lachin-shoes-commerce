@@ -1,3 +1,4 @@
+import os
 from django.apps import AppConfig
 
 
@@ -6,6 +7,8 @@ class ShopConfig(AppConfig):
     name = 'shop'
 
     def ready(self):
-        # Start the background task scheduler
+        if os.environ.get('DJANGO_ENV') == 'production':
+            return
+
         from shop.services.scheduler import start_order_expiry_scheduler
         start_order_expiry_scheduler(interval_minutes=10)

@@ -4,7 +4,6 @@ import { Download, ChevronDown, Check, AlertCircle, Truck, Send, Loader2, Rotate
 import { formatNumber } from '../utils/format'
 import { exportOrders } from '../utils/exportOrders'
 import {
-  ORDERS,
   NEXT_STATUS,
   STATUS_LABELS,
   PAYMENT_STATUS_LABELS,
@@ -306,7 +305,7 @@ function getNow() {
 
 export default function OrdersList() {
   const navigate = useNavigate()
-  const [orders, setOrders] = useState(ORDERS)
+  const [orders, setOrders] = useState([])
   const [loadingOrders, setLoadingOrders] = useState(true)
 
   const [activeTab, setActiveTab] = useState('all')
@@ -320,13 +319,13 @@ export default function OrdersList() {
   const loadOrders = useCallback(async () => {
     try {
       const data = await api('/admin/orders/')
-      if (Array.isArray(data) && data.length > 0) {
+      if (Array.isArray(data)) {
         setOrders(data)
       } else {
-        setOrders(ORDERS)
+        setOrders([])
       }
     } catch {
-      setOrders(ORDERS)
+      setOrders([])
     } finally {
       setLoadingOrders(false)
     }

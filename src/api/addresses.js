@@ -2,7 +2,8 @@
  * Customer Saved Addresses API
  */
 
-const API_BASE = '/api/customer/addresses/'
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const API_BASE = `${API_URL}/api/customer/addresses/`
 
 export async function fetchAddresses(token) {
   if (!token) return { count: 0, results: [] }

@@ -924,3 +924,15 @@ class ContactMessageCreateSerializer(serializers.Serializer):
             raise serializers.ValidationError("شماره موبایل وارد شده معتبر نیست (مثال: ۰۹۱۲۱۲۳۴۵۶۷).")
         return normalized
 
+
+class BrandSerializer(serializers.Serializer):
+    id = serializers.IntegerField(read_only=True)
+    key = serializers.SlugField(max_length=50, required=False, allow_blank=True)
+    name = serializers.CharField(max_length=100)
+
+    def validate_name(self, value):
+        val = value.strip()
+        if not val:
+            raise serializers.ValidationError("نام برند الزامی است.")
+        return val
+

@@ -6,7 +6,15 @@ import { Link } from 'react-router-dom'
 export default function BestSellers() {
   const { t } = useTranslation()
   const { products, loading } = useProducts()
-  const bestSellers = products.filter((p) => p.bestSeller).slice(0, 4)
+  const bestSellers = products
+    .filter(
+      (p) =>
+        p.bestSeller ||
+        p.badge === 'BEST SELLER' ||
+        p.badge === 'BEST_SELLER' ||
+        (Array.isArray(p.categories) && p.categories.includes('best-sellers'))
+    )
+    .slice(0, 4)
 
   if (loading && products.length === 0) {
     return (

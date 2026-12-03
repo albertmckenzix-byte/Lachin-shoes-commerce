@@ -2,16 +2,21 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { formatNumber, formatPrice } from '../utils/format'
 import {
-  CUSTOMERS,
   CUSTOMER_TYPE_LABELS,
   CUSTOMER_TYPE_STYLES,
-  getCustomerOrders,
-  getCustomerStats,
   maskPhone,
   toJalaliShort,
   ORDER_STATUS_LABELS,
   ORDER_STATUS_STYLES,
 } from '../data/customers'
+
+function customerStats(c) {
+  return {
+    orderCount: c?.ordersCount ?? 0,
+    totalSpent: c?.totalSpent ?? 0,
+    lastOrderDate: c?.lastOrderDate || null,
+  }
+}
 import { toJalali } from '../data/orders'
 import { api } from './api'
 
@@ -124,13 +129,13 @@ export default function CustomersList() {
     setLoading(true)
     try {
       const data = await api('/admin/customers/')
-      if (Array.isArray(data) && data.length > 0) {
+      if (Array.isArray(data)) {
         setCustomers(data)
       } else {
-        setCustomers(CUSTOMERS)
+        setCustomers([])
       }
     } catch {
-      setCustomers(CUSTOMERS)
+      setCustomers([])
     } finally {
       setLoading(false)
     }
@@ -150,9 +155,9 @@ export default function CustomersList() {
   const filtered = useMemo(() => {
     let result = customers
     if (tab === 'returning') {
-      result = result.filter((c) => getCustomerStats(c.name).orderCount >= 2)
+      result = result.filter((c) => customerStats(c).orderCount >= 2)
     } else if (tab === 'new') {
-      result = result.filter((c) => getCustomerStats(c.name).orderCount < 2)
+      result = result.filter((c) => customerStats(c).orderCount < 2)
     }
     if (city && city !== 'همه شهرها') {
       result = result.filter((c) => c.city === city)
@@ -170,11 +175,11 @@ export default function CustomersList() {
       )
     } else if (sort === 'spent') {
       result = [...result].sort(
-        (a, b) => getCustomerStats(b.name).totalSpent - getCustomerStats(a.name).totalSpent
+        (a, b) => customerStats(b).totalSpent - customerStats(a).totalSpent
       )
     } else if (sort === 'orders') {
       result = [...result].sort(
-        (a, b) => getCustomerStats(b.name).orderCount - getCustomerStats(a.name).orderCount
+        (a, b) => customerStats(b).orderCount - customerStats(a).orderCount
       )
     }
     return result
@@ -187,8 +192,8 @@ export default function CustomersList() {
       const now = new Date()
       return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
     }).length
-    const returning = customers.filter((c) => getCustomerStats(c.name).orderCount >= 2).length
-    const totalSpent = customers.reduce((sum, c) => sum + getCustomerStats(c.name).totalSpent, 0)
+    const returning = customers.filter((c) => customerStats(c).orderCount >= 2).length
+    const totalSpent = customers.reduce((sum, c) => sum + customerStats(c).totalSpent, 0)
     const avg = total > 0 ? Math.round(totalSpent / total) : 0
     return { total, thisMonth, returning, avg }
   }, [customers])
@@ -205,7 +210,7 @@ export default function CustomersList() {
   const handleExport = () => {
     const headers = ['نام', 'شماره تماس', 'شهر', 'سفارش‌ها', 'مجموع خرید']
     const rows = filtered.map((c) => {
-      const stats = getCustomerStats(c.name)
+      const stats = customerStats(c)
       return [
         c.name,
         c.phone,
@@ -225,8 +230,8 @@ export default function CustomersList() {
   }
 
   const selectedCustomer = customers.find((c) => c.id === selectedId) || null
-  const selectedStats = selectedCustomer ? getCustomerStats(selectedCustomer.name) : null
-  const selectedOrders = selectedCustomer ? getCustomerOrders(selectedCustomer.name) : []
+  const selectedStats = selectedCustomer ? customerStats(selectedCustomer) : null
+  const selectedOrders = selectedCustomer?.orders || []
 
   const PAGE_SIZE = 6
   const [page, setPage] = useState(1)
@@ -344,8 +349,8 @@ export default function CustomersList() {
               {t.value === 'all'
                 ? filtered.length
                 : t.value === 'returning'
-                ? filtered.filter((c) => getCustomerStats(c.name).orderCount >= 2).length
-                : filtered.filter((c) => getCustomerStats(c.name).orderCount < 2).length}
+                ? filtered.filter((c) => customerStats(c).orderCount >= 2).length
+                : filtered.filter((c) => customerStats(c).orderCount < 2).length}
             </span>
           </button>
         ))}
@@ -407,7 +412,7 @@ export default function CustomersList() {
                   </tr>
                 ) : (
                   paginated.map((customer) => {
-                    const stats = getCustomerStats(customer.name)
+                    const stats = customerStats(customer)
                     const isSelected = selectedId === customer.id
                     const type = stats.orderCount >= 2 ? 'returning' : 'new'
                     return (

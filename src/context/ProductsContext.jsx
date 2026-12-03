@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { fetchProducts } from '../api/products'
-import { products as fallbackProducts } from '../data/products'
+import { fetchProducts, fetchBrands } from '../api/products'
+import { brands as defaultBrands } from '../data/brands'
 
 const ProductsContext = createContext(null)
 
@@ -23,29 +23,35 @@ function normalizeProduct(p) {
 
 export function ProductsProvider({ children }) {
   const [products, setProducts] = useState([])
+  const [brands, setBrands] = useState(defaultBrands)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+
+  const loadBrands = useCallback(async () => {
+    try {
+      const data = await fetchBrands()
+      if (Array.isArray(data) && data.length > 0) {
+        setBrands(data)
+      }
+    } catch {
+      // Keep default brands if unreachable
+    }
+  }, [])
 
   const load = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
-      const data = await fetchProducts()
+      const [data] = await Promise.all([fetchProducts(), loadBrands()])
       setProducts((Array.isArray(data) ? data : []).map(normalizeProduct))
     } catch (err) {
-      console.warn(
-        'Products API unreachable, falling back to static data:',
-        err
-      )
-      if (fallbackProducts && fallbackProducts.length) {
-        setProducts(fallbackProducts)
-      } else {
-        setError(err.message || 'خطا در دریافت محصولات')
-      }
+      console.error('Products API error:', err)
+      setProducts([])
+      setError(err.message || 'خطا در دریافت محصولات')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [loadBrands])
 
   useEffect(() => {
     load()
@@ -58,7 +64,7 @@ export function ProductsProvider({ children }) {
 
   return (
     <ProductsContext.Provider
-      value={{ products, loading, error, getBySlug, reload: load }}
+      value={{ products, brands, loading, error, getBySlug, reload: load, reloadBrands: loadBrands }}
     >
       {children}
     </ProductsContext.Provider>

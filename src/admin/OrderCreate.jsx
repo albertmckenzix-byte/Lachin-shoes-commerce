@@ -2,8 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { formatNumber, formatPrice } from '../utils/format'
 import { useProducts } from '../context/ProductsContext'
-import { CUSTOMERS, getCustomerStats, toJalaliShort } from '../data/customers'
-import { addOrder, PAYMENT_STATUS_LABELS, STATUS_LABELS } from '../data/orders'
+import { PAYMENT_STATUS_LABELS, STATUS_LABELS } from '../data/orders'
 import { api } from './api'
 
 const inputClass =
@@ -61,6 +60,7 @@ export default function OrderCreate() {
   const customerId = searchParams.get('customerId')
   const { products } = useProducts()
 
+  const [customers, setCustomers] = useState([])
   const [selectedCustomer, setSelectedCustomer] = useState(null)
   const [showCustomerPicker, setShowCustomerPicker] = useState(false)
   const [customerSearch, setCustomerSearch] = useState('')
@@ -75,15 +75,21 @@ export default function OrderCreate() {
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
 
-  // Load customer from URL param
+  // Load customers from API
   useEffect(() => {
-    if (customerId) {
-      const customer = CUSTOMERS.find((c) => c.id === Number(customerId))
-      if (customer) {
-        setSelectedCustomer(customer)
-        setAddress(customer.address || '')
-      }
-    }
+    api('/admin/customers/')
+      .then((data) => {
+        const list = Array.isArray(data) ? data : []
+        setCustomers(list)
+        if (customerId) {
+          const customer = list.find((c) => c.id === Number(customerId))
+          if (customer) {
+            setSelectedCustomer(customer)
+            setAddress(customer.address || '')
+          }
+        }
+      })
+      .catch(() => setCustomers([]))
   }, [customerId])
 
   // Update shipping cost when method changes
@@ -94,12 +100,12 @@ export default function OrderCreate() {
 
   // Customer picker filtering
   const filteredCustomers = useMemo(() => {
-    if (!customerSearch.trim()) return CUSTOMERS
+    if (!customerSearch.trim()) return customers
     const q = customerSearch.trim().toLowerCase()
-    return CUSTOMERS.filter(
-      (c) => c.name.toLowerCase().includes(q) || c.phone.includes(q)
+    return customers.filter(
+      (c) => (c.name || '').toLowerCase().includes(q) || (c.phone || '').includes(q)
     )
-  }, [customerSearch])
+  }, [customers, customerSearch])
 
   // Calculate totals
   const goodsTotal = useMemo(() => {
@@ -217,10 +223,10 @@ export default function OrderCreate() {
         last_name: lastName,
         phone: selectedCustomer.phone,
         city: selectedCustomer.city || 'تهران',
-        address: selectedCustomer.address || 'آدرس ثبت دستی',
+        address: address || selectedCustomer.address || 'آدرس ثبت دستی',
         delivery_method: shippingMethod === 'post' ? 'express' : 'standard',
         items: orderItems,
-        note: note || '',
+        note: orderNote || '',
       }
 
       const res = await api('/admin/orders/new/', {
@@ -231,30 +237,8 @@ export default function OrderCreate() {
       navigate('/admin/orders', {
         state: { success: `سفارش ${res.orderNumber || res.number} با موفقیت در سیستم ثبت شد` },
       })
-      return
-    } catch {
-      // Fallback to local memory mock if API is down
-      const newOrder = addOrder({
-        customer: {
-          name: selectedCustomer.name,
-          city: selectedCustomer.city,
-          phone: selectedCustomer.phone,
-        },
-        items: items.map((i) => ({
-          productId: i.productId,
-          name: i.name,
-          size: `US ${i.size}`,
-          qty: i.quantity,
-          price: i.price * i.quantity,
-        })),
-        total,
-        paymentStatus,
-        status: orderStatus,
-      })
-
-      navigate('/admin/orders', {
-        state: { success: `سفارش ${newOrder.orderNumber} ثبت شد` },
-      })
+    } catch (err) {
+      setErrors({ submit: err?.message || 'خطا در ثبت سفارش در سرور' })
     } finally {
       setSaving(false)
     }
@@ -313,7 +297,6 @@ export default function OrderCreate() {
                     <p className="p-4 text-sm text-[#6B6B6B]">مشتری‌ای یافت نشد</p>
                   ) : (
                     filteredCustomers.map((c) => {
-                      const stats = getCustomerStats(c.name)
                       return (
                         <button
                           key={c.id}
@@ -353,7 +336,7 @@ export default function OrderCreate() {
                     {selectedCustomer.city} · <span dir="ltr" className="mx-1">{formatPhone(selectedCustomer.phone)}</span>
                   </div>
                 </div>
-                <StatusBadge status={getCustomerStats(selectedCustomer.name).orderCount >= 2 ? 'returning' : 'new'} />
+                <StatusBadge status={(selectedCustomer.ordersCount ?? 0) >= 2 ? 'returning' : 'new'} />
               </div>
             )}
             {errors.customer && (

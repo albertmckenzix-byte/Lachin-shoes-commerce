@@ -16,3 +16,11 @@ export async function fetchProduct(slug) {
   }
   return res.json()
 }
+
+export async function fetchBrands() {
+  const res = await fetch(`${API_URL}/api/brands/`)
+  if (!res.ok) {
+    throw new Error(`Failed to fetch brands (${res.status})`)
+  }
+  return res.json()
+}

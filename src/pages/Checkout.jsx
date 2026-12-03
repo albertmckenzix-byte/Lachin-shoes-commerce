@@ -159,24 +159,24 @@ export default function Checkout() {
               <button
                 type="button"
                 onClick={() => setShowMobileBag((v) => !v)}
-                className="w-full flex items-center justify-between p-4 text-start transition-colors hover:bg-[#F2F2F0]"
+                className="w-full flex items-center justify-between gap-2 px-3.5 py-3 text-start transition-colors hover:bg-[#F2F2F0]"
                 aria-expanded={showMobileBag}
               >
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-black/5 flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className="w-8 h-8 rounded-full bg-black/5 flex items-center justify-center shrink-0">
                     <ShoppingBagIcon className="w-4 h-4 text-black" />
                   </div>
-                  <div>
-                    <span className="text-[13px] font-bold text-black block">
-                      {showMobileBag ? 'بستن خلاصه سفارش و کد تخفیف' : 'مشاهده خلاصه سفارش و کد تخفیف'}
+                  <div className="min-w-0">
+                    <span className="text-[13px] font-bold text-black block truncate">
+                      {showMobileBag ? 'بستن خلاصه سفارش' : 'خلاصه سفارش و کد تخفیف'}
                     </span>
                     <span className="text-[11px] text-gray-500 block mt-0.5">
                       {formatNumber(count)} کالا{discount > 0 ? ` · تخفیف: -${formatPrice(discount)}` : ''}
                     </span>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[14px] font-bold text-black">{formatPrice(total)}</span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-[13px] font-bold text-black whitespace-nowrap">{formatPrice(total)}</span>
                   <ChevronDown
                     className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${
                       showMobileBag ? 'rotate-180' : ''
@@ -242,18 +242,18 @@ export default function Checkout() {
         </div>
 
         {/* Mobile sticky pay bar */}
-        <div className="lg:hidden fixed bottom-0 start-0 end-0 z-50 bg-white border-t border-[#E5E5E5] safe-area-inset-bottom">
-          <div className="ps-6 pe-6 py-3 flex items-center justify-between gap-4">
-            <div className="flex-1 text-start">
-              <p className="text-[13px] font-normal text-black">{t('checkout.total')}</p>
-              <p className="text-[20px] font-extrabold text-black whitespace-nowrap">
-                {t('checkout.payAndPlaceOrder')} · {formatPrice(total)}
+        <div className="lg:hidden fixed bottom-0 start-0 end-0 z-50 bg-white border-t border-[#E5E5E5] safe-area-inset-bottom shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+          <div className="px-4 py-3 flex items-center justify-between gap-3">
+            <div className="min-w-0 text-start">
+              <p className="text-[11px] font-normal text-gray-500">{t('checkout.total')}</p>
+              <p className="text-[15px] font-extrabold text-black whitespace-nowrap">
+                {formatPrice(total)}
               </p>
             </div>
-            <div className="w-full sm:w-auto flex flex-col items-end gap-2">
+            <div className="shrink-0 flex flex-col items-end gap-1">
               <button
                 disabled={isPayDisabled}
-                className="w-full sm:w-auto h-[44px] px-6 bg-black text-white text-[12px] font-semibold hover:bg-[#222] transition-colors rounded-none disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-black whitespace-nowrap inline-flex items-center justify-center gap-2"
+                className="h-[44px] px-4 bg-black text-white text-[13px] font-semibold hover:bg-[#222] transition-colors rounded-lg disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-black whitespace-nowrap inline-flex items-center justify-center gap-2"
                 onClick={handleSubmit}
               >
                 {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}

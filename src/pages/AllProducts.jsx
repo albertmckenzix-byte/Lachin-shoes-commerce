@@ -2,7 +2,6 @@ import { useState, useMemo, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ChevronRight, ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { useProducts } from '../context/ProductsContext'
-import { brands } from '../data/brands'
 import ProductCard from '../components/ProductCard'
 import FilterPanel from '../components/FilterPanel'
 import FilterDrawer from '../components/FilterDrawer'
@@ -40,7 +39,7 @@ export default function AllProducts() {
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false)
   const filterButtonRef = useRef(null)
   const { t } = useTranslation()
-  const { products, loading } = useProducts()
+  const { products, brands, loading } = useProducts()
 
   const { MIN_PRICE, MAX_PRICE } = useMemo(() => {
     if (!products.length) {
@@ -305,7 +304,8 @@ export default function AllProducts() {
                 </span>
               )}
               {selectedBrands.map((b) => {
-                const brandName = t(`brands.${b}`)
+                const brandObj = brands.find((item) => item.key === b)
+                const brandName = t(`brands.${b}`, { defaultValue: brandObj?.name || b })
                 return (
                   <span key={b} className="inline-flex items-center gap-1 px-[10px] py-[4px] border border-black rounded-full text-black">
                     {brandName}

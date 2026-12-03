@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api } from './api'
 import { formatNumber } from '../utils/format'
-import { brands } from '../data/brands'
+import { useProducts } from '../context/ProductsContext'
 import ImageManager from './components/ImageManager'
 import SizeStockTable from './components/SizeStockTable'
 
@@ -115,7 +115,11 @@ export default function ProductEdit() {
   const isNew = !id
   const navigate = useNavigate()
   const location = useLocation()
+  const { brands, reloadBrands } = useProducts()
 
+  const [addingBrand, setAddingBrand] = useState(false)
+  const [newBrandName, setNewBrandName] = useState('')
+  const [savingBrand, setSavingBrand] = useState(false)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [form, setForm] = useState(emptyForm)
@@ -271,6 +275,9 @@ export default function ProductEdit() {
       price,
       old_price: oldPrice,
       badge: form.badge,
+      best_seller:
+        form.badge === 'BEST_SELLER' ||
+        (Array.isArray(form.categories) && form.categories.includes('best-sellers')),
       is_active: form.is_active,
       description_fa: form.description_fa,
       description_en: form.description_en,
@@ -451,13 +458,74 @@ export default function ProductEdit() {
               برند
               <select
                 value={form.maker_brand}
-                onChange={(e) => setField('maker_brand', e.target.value)}
+                onChange={(e) => {
+                  if (e.target.value === '__add_new__') {
+                    setAddingBrand(true)
+                    setNewBrandName('')
+                  } else {
+                    setField('maker_brand', e.target.value)
+                  }
+                }}
                 className={inputClass}
               >
                 {brands.map((b) => (
                   <option key={b.key} value={b.key}>{b.name}</option>
                 ))}
+                <option value="__add_new__">+ افزودن برند جدید...</option>
               </select>
+              {addingBrand && (
+                <div className="mt-1.5 flex items-center gap-2 rounded-md border border-[#D9D9D6] bg-[#FAFAF8] p-2">
+                  <input
+                    type="text"
+                    value={newBrandName}
+                    onChange={(e) => setNewBrandName(e.target.value)}
+                    placeholder="نام برند جدید (مثلاً Puma)"
+                    className="h-9 flex-1 min-w-0 rounded border border-[#D9D9D6] bg-white px-2.5 text-sm outline-none focus:border-[#111]"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault()
+                        document.getElementById('save-new-brand-btn')?.click()
+                      }
+                    }}
+                  />
+                  <button
+                    id="save-new-brand-btn"
+                    type="button"
+                    disabled={savingBrand || !newBrandName.trim()}
+                    onClick={async () => {
+                      setSavingBrand(true)
+                      try {
+                        const created = await api('/admin/brands/', {
+                          method: 'POST',
+                          body: { name: newBrandName.trim() },
+                        })
+                        await reloadBrands()
+                        setField('maker_brand', created.key)
+                        setAddingBrand(false)
+                        setNewBrandName('')
+                        setToast({ type: 'success', text: `برند «${created.name}» اضافه شد` })
+                      } catch (err) {
+                        setToast({ type: 'error', text: err.message || 'خطا در افزودن برند' })
+                      } finally {
+                        setSavingBrand(false)
+                      }
+                    }}
+                    className="h-9 shrink-0 rounded bg-[#111] px-3 text-xs font-semibold text-white hover:bg-[#333] disabled:opacity-40 cursor-pointer"
+                  >
+                    {savingBrand ? '...' : 'افزودن'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddingBrand(false)
+                      setNewBrandName('')
+                    }}
+                    className="h-9 shrink-0 rounded border border-[#D9D9D6] bg-white px-2.5 text-xs text-[#555] hover:text-[#111] cursor-pointer"
+                  >
+                    انصراف
+                  </button>
+                </div>
+              )}
             </label>
             <label className="flex flex-col gap-1.5 text-sm text-[#111]">
               وضعیت انتشار

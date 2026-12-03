@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views import (
+    AdminBrandListCreateView,
     AdminCouponDetailView,
     AdminCouponListCreateView,
     AdminCustomerListView,
@@ -22,6 +23,7 @@ from .views import (
     AdminProductReviewListView,
     AdminSettingsView,
     AdminSizeTableView,
+    BrandListView,
     ContactMessageCreateView,
     CouponCheckView,
     CustomerLogoutView,
@@ -49,6 +51,7 @@ from .views import (
 
 urlpatterns = [
     path('products/', ProductListView.as_view(), name='product-list'),
+    path('brands/', BrandListView.as_view(), name='brand-list'),
     path('products/<slug:slug>/', ProductDetailView.as_view(), name='product-detail'),
     path('products/<slug:slug>/reviews/', ProductReviewListCreateView.as_view(), name='product-reviews'),
     # Customer Auth
@@ -72,6 +75,7 @@ urlpatterns = [
     path('admin/logout/', AdminLogoutView.as_view(), name='admin-logout'),
     path('admin/me/', AdminMeView.as_view(), name='admin-me'),
     path('admin/products/', AdminProductListCreateView.as_view(), name='admin-product-list'),
+    path('admin/brands/', AdminBrandListCreateView.as_view(), name='admin-brand-list-create'),
     path('admin/products/<int:pk>/', AdminProductDetailView.as_view(), name='admin-product-detail'),
     path('admin/products/<int:pk>/images/', AdminProductImageUploadView.as_view(), name='admin-product-images'),
     path('admin/products/<int:pk>/images/reorder/', AdminProductImageReorderView.as_view(), name='admin-product-images-reorder'),

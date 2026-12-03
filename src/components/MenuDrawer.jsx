@@ -116,17 +116,13 @@ export default function MenuDrawer() {
   }, [isMenuOpen, setShopExpanded])
 
   const prefersReducedMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const transitionDuration = prefersReducedMotion ? '1ms' : '600ms'
+  const transitionDuration = prefersReducedMotion ? '1ms' : '220ms'
 
   const drawerStyle = {
     position: 'fixed',
     top: 0,
     bottom: 0,
     right: 0,
-    width: '30%',
-    minWidth: '360px',
-    maxWidth: '820px',
-    maxWidth: '100%',
     padding: '70px 20px 20px',
     background: 'white',
     zIndex: 110,
@@ -156,7 +152,7 @@ export default function MenuDrawer() {
       />
       <aside
         ref={drawerRef}
-        className="menu-drawer"
+        className="menu-drawer w-[67vw] md:w-[30%] md:min-w-[360px] max-w-[820px]"
         style={drawerStyle}
         role="dialog"
         aria-modal="true"
@@ -166,12 +162,12 @@ export default function MenuDrawer() {
       >
         <button
           ref={closeButtonRef}
-          className="absolute top-[15px] right-[20px] z-[120] pill"
+          className="absolute top-[16px] right-[20px] z-[120] pill"
           style={{
-            width: '67px',
-            height: '27px',
+            width: '84px',
+            height: '36px',
             padding: 0,
-            fontSize: '11px',
+            fontSize: '13px',
             fontWeight: 700,
           }}
           onClick={handleLinkClick}
@@ -203,11 +199,10 @@ export default function MenuDrawer() {
                 {isCollapsible ? (
                   <button
                     type="button"
-                    className="top-level-item w-full text-start py-[10px] px-0"
+                    className="top-level-item w-full text-start py-[10px] px-0 text-[20px] sm:text-[26px] md:text-[32px]"
                     style={{
-                      fontSize: '34px',
                       fontWeight: 600,
-                      lineHeight: 1.1,
+                      lineHeight: 1.2,
                       letterSpacing: '-0.01em',
                       color: hasActiveChild ? '#7A7A7A' : '#000',
                       background: 'transparent',
@@ -236,11 +231,10 @@ export default function MenuDrawer() {
                   <Link
                     to={TOP_LEVEL_ROUTES[item.labelKey] || '/'}
                     onClick={handleLinkClick}
-                    className="top-level-item w-full text-start py-[10px] px-0 block"
+                    className="top-level-item w-full text-start py-[10px] px-0 block text-[20px] sm:text-[26px] md:text-[32px]"
                     style={{
-                      fontSize: '34px',
                       fontWeight: 600,
-                      lineHeight: 1.1,
+                      lineHeight: 1.2,
                       letterSpacing: '-0.01em',
                       color: isActive(TOP_LEVEL_ROUTES[item.labelKey] || '/') ? '#7A7A7A' : '#000',
                       background: 'transparent',
@@ -271,9 +265,8 @@ export default function MenuDrawer() {
                               key={childPath || child}
                               to={childPath}
                               onClick={handleLinkClick}
-                              className="block w-full text-start py-[11px] px-0"
+                              className="block w-full text-start py-[10px] px-0 text-[14px] sm:text-[16px]"
                               style={{
-                                fontSize: '16px',
                                 fontWeight: 400,
                                 lineHeight: 1,
                                 letterSpacing: 0,

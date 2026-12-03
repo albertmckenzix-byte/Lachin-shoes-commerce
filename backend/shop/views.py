@@ -19,6 +19,7 @@ from rest_framework.throttling import AnonRateThrottle, ScopedRateThrottle
 from rest_framework.views import APIView
 
 from .models import (
+    Brand,
     ContactMessage,
     Coupon,
     Customer,
@@ -36,6 +37,7 @@ from .models import (
 )
 from .permissions import IsStaffUser
 from .serializers import (
+    BrandSerializer,
     ContactMessageCreateSerializer,
     AdminCouponCreateUpdateSerializer,
     AdminCouponSerializer,
@@ -1457,3 +1459,55 @@ class ContactMessageCreateView(APIView):
             "customerId": customer.id,
             "messageId": contact_msg.id,
         }, status=status.HTTP_201_CREATED)
+
+
+DEFAULT_BRANDS = [
+    ("adidas", "Adidas"),
+    ("nike", "Nike"),
+    ("jordan", "Jordan"),
+    ("reebok", "Reebok"),
+    ("new-balance", "New Balance"),
+    ("converse", "Converse All Star"),
+]
+
+
+def _ensure_default_brands():
+    if not Brand.objects.exists():
+        Brand.objects.bulk_create([Brand(key=k, name=n) for k, n in DEFAULT_BRANDS], ignore_conflicts=True)
+
+
+class BrandListView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        _ensure_default_brands()
+        brands = Brand.objects.all().order_by("id")
+        return Response([{"id": b.id, "key": b.key, "name": b.name} for b in brands])
+
+
+class AdminBrandListCreateView(APIView):
+    permission_classes = [IsStaffUser]
+
+    def get(self, request):
+        _ensure_default_brands()
+        brands = Brand.objects.all().order_by("id")
+        return Response([{"id": b.id, "key": b.key, "name": b.name} for b in brands])
+
+    def post(self, request):
+        _ensure_default_brands()
+        serializer = BrandSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        from django.utils.text import slugify
+        name = serializer.validated_data["name"]
+        raw_key = serializer.validated_data.get("key") or slugify(name, allow_unicode=False)
+        key = (raw_key or "").strip().lower()
+        if not key:
+            key = f"brand-{Brand.objects.count() + 1}"
+
+        if Brand.objects.filter(key=key).exists():
+            return Response({"detail": "این برند قبلاً ثبت شده است."}, status=status.HTTP_400_BAD_REQUEST)
+
+        brand = Brand.objects.create(key=key, name=name)
+        return Response({"id": brand.id, "key": brand.key, "name": brand.name}, status=status.HTTP_201_CREATED)
