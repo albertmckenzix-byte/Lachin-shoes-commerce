@@ -29,6 +29,7 @@ const inputClass =
 
 const emptyForm = {
   name: '',
+  name_fa: '',
   slug: '',
   maker_brand: 'nike',
   genders: [],
@@ -153,6 +154,7 @@ export default function ProductEdit() {
       if (product) {
         setForm({
           name: product.name || '',
+          name_fa: product.name_fa || '',
           slug: product.slug || '',
           maker_brand: product.maker_brand || 'nike',
           genders: product.genders || [],
@@ -177,6 +179,7 @@ export default function ProductEdit() {
         initialRef.current = snapshot(
           {
             name: product.name || '',
+            name_fa: product.name_fa || '',
             slug: product.slug || '',
             maker_brand: product.maker_brand || 'nike',
             genders: product.genders || [],
@@ -267,6 +270,7 @@ export default function ProductEdit() {
 
     const payload = {
       name: form.name,
+      name_fa: form.name_fa,
       slug: form.slug,
       maker_brand: form.maker_brand,
       genders: form.genders,
@@ -309,6 +313,7 @@ export default function ProductEdit() {
         })
         setForm({
           name: updated.name || '',
+          name_fa: updated.name_fa || '',
           slug: updated.slug || '',
           maker_brand: updated.maker_brand || 'nike',
           genders: updated.genders || [],
@@ -333,6 +338,7 @@ export default function ProductEdit() {
         initialRef.current = snapshot(
           {
             name: updated.name || '',
+            name_fa: updated.name_fa || '',
             slug: updated.slug || '',
             maker_brand: updated.maker_brand || 'nike',
             genders: updated.genders || [],
@@ -432,9 +438,10 @@ export default function ProductEdit() {
           <div className="grid grid-cols-1 gap-4 min-[640px]:grid-cols-3">
             <div>
               <label className="mb-1.5 flex flex-col gap-1.5 text-sm text-[#111]">
-                نام محصول
+                نام انگلیسی محصول
                 <input
                   type="text"
+                  dir="ltr"
                   value={form.name}
                   onChange={(e) => {
                     setField('name', e.target.value)
@@ -442,6 +449,16 @@ export default function ProductEdit() {
                       setField('slug', slugifyClient(e.target.value))
                     }
                   }}
+                  className={inputClass}
+                />
+              </label>
+              <label className="mt-2 mb-1.5 flex flex-col gap-1.5 text-sm text-[#111]">
+                نام فارسی محصول
+                <input
+                  type="text"
+                  value={form.name_fa}
+                  onChange={(e) => setField('name_fa', e.target.value)}
+                  placeholder="مثلاً نایکی جردن ۱ مید"
                   className={inputClass}
                 />
               </label>

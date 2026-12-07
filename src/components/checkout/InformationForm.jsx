@@ -59,6 +59,7 @@ function FormInput({
   value,
   onChange,
   onBlur,
+  onFocus,
   placeholder,
   inputMode,
   dir = 'rtl',
@@ -76,17 +77,22 @@ function FormInput({
         type={type}
         value={value}
         onChange={onChange}
+        onFocus={() => onFocus && onFocus(id)}
         onBlur={(e) => onBlur && onBlur(e.target.value)}
-        placeholder={placeholder}
+        placeholder={error && !value ? error : placeholder}
         inputMode={inputMode}
         dir={dir}
         style={{ textAlign: 'right' }}
         aria-invalid={error ? 'true' : 'false'}
         aria-describedby={error ? errorId : undefined}
-        className="w-full h-10 bg-transparent border-0 border-b-[1px] border-[#BDBDBD] text-[13px] text-black placeholder-[#8a8a8a] text-right placeholder:text-right focus:border-black focus:outline-none transition-colors"
+        className={`w-full h-10 bg-transparent border-0 border-b-[1px] text-[13px] text-black text-right placeholder:text-right focus:outline-none transition-colors ${
+          error
+            ? 'border-red-600 focus:border-red-600 placeholder-red-500'
+            : 'border-[#BDBDBD] focus:border-black placeholder-[#8a8a8a]'
+        }`}
         {...props}
       />
-      {error && (
+      {error && value && (
         <p id={errorId} className="absolute bottom-[-18px] start-0 text-[11px] text-red-600" role="alert">
           {error}
         </p>
@@ -273,11 +279,18 @@ export default function InformationForm({
   setFormData,
   errors,
   setErrors,
+  submitAttempted = false,
   setSubmitted,
 }) {
   const { t } = useTranslation()
   const { customer, isAuthenticated, openAuthModal, token } = useCustomerAuth()
   const [touched, setTouched] = useState({})
+  const showError = (field) => ((touched[field] || submitAttempted) ? errors[field] : '')
+  const handleFocus = (field) => {
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: '' }))
+    }
+  }
 
   // Saved addresses state
   const [addresses, setAddresses] = useState([])
@@ -679,9 +692,10 @@ export default function InformationForm({
           label={t('checkout.firstName')}
           value={formData.firstName}
           onChange={(e) => handleChange('firstName', e.target.value)}
+          onFocus={handleFocus}
           onBlur={handleBlur}
           placeholder={t('checkout.firstName')}
-          error={touched.firstName ? errors.firstName : ''}
+          error={showError('firstName')}
           errorId="firstName-error"
         />
         <FormInput
@@ -689,9 +703,10 @@ export default function InformationForm({
           label={t('checkout.lastName')}
           value={formData.lastName}
           onChange={(e) => handleChange('lastName', e.target.value)}
+          onFocus={handleFocus}
           onBlur={handleBlur}
           placeholder={t('checkout.lastName')}
-          error={touched.lastName ? errors.lastName : ''}
+          error={showError('lastName')}
           errorId="lastName-error"
         />
         <FormInput
@@ -700,10 +715,11 @@ export default function InformationForm({
           type="tel"
           value={formData.phone}
           onChange={(e) => handleChange('phone', e.target.value)}
+          onFocus={handleFocus}
           onBlur={handleBlur}
           placeholder={t('checkout.phoneNumber')}
           inputMode="tel"
-          error={touched.phone ? errors.phone : ''}
+          error={showError('phone')}
           errorId="phone-error"
         />
         <FormInput
@@ -712,10 +728,11 @@ export default function InformationForm({
           type="email"
           value={formData.email}
           onChange={(e) => handleChange('email', e.target.value)}
+          onFocus={handleFocus}
           onBlur={handleBlur}
           placeholder={t('checkout.email')}
           inputMode="email"
-          error={touched.email ? errors.email : ''}
+          error={showError('email')}
           errorId="email-error"
         />
       </div>
@@ -743,7 +760,7 @@ export default function InformationForm({
             handleChange('province', val)
           }}
           onBlur={(val) => handleBlur('province', val)}
-          error={touched.province ? errors.province : ''}
+          error={showError('province')}
           errorId="province-error"
         />
 
@@ -753,9 +770,10 @@ export default function InformationForm({
           label={t('checkout.city')}
           value={formData.city}
           onChange={(e) => handleChange('city', e.target.value)}
+          onFocus={handleFocus}
           onBlur={handleBlur}
           placeholder={t('checkout.city')}
-          error={touched.city ? errors.city : ''}
+          error={showError('city')}
           errorId="city-error"
         />
 
@@ -765,9 +783,10 @@ export default function InformationForm({
           label={t('checkout.zipPostalCode')}
           value={formData.zipCode}
           onChange={(e) => handleChange('zipCode', e.target.value)}
+          onFocus={handleFocus}
           onBlur={handleBlur}
           placeholder={t('checkout.zipPostalCode')}
-          error={touched.zipCode ? errors.zipCode : ''}
+          error={showError('zipCode')}
           errorId="zipCode-error"
         />
 
@@ -778,9 +797,10 @@ export default function InformationForm({
             label={t('checkout.address')}
             value={formData.address}
             onChange={(e) => handleChange('address', e.target.value)}
+            onFocus={handleFocus}
             onBlur={handleBlur}
             placeholder={t('checkout.address')}
-            error={touched.address ? errors.address : ''}
+            error={showError('address')}
             errorId="address-error"
           />
         </div>
@@ -866,9 +886,9 @@ export default function InformationForm({
             {t('checkout.consent')}
           </Trans>
         </label>
-        {touched.agreeDataProcessing && errors.agreeDataProcessing && (
+        {showError('agreeDataProcessing') && (
           <p id="agreeDataProcessing-error" className="absolute bottom-[-18px] start-0 text-[11px] text-red-600" role="alert">
-            {errors.agreeDataProcessing}
+            {showError('agreeDataProcessing')}
           </p>
         )}
       </div>

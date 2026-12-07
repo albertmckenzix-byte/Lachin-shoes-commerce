@@ -25,6 +25,7 @@ from .sizes import SIZE_TABLE_SET
 
 
 class PublicProductSerializer(serializers.ModelSerializer):
+    nameFa = serializers.CharField(source='name_fa', allow_blank=True)
     makerBrand = serializers.CharField(source='maker_brand')
     oldPrice = serializers.IntegerField(source='old_price', allow_null=True)
     badge = serializers.SerializerMethodField()
@@ -41,7 +42,7 @@ class PublicProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = [
-            'id', 'slug', 'name', 'makerBrand', 'genders', 'categories',
+            'id', 'slug', 'name', 'nameFa', 'makerBrand', 'genders', 'categories',
             'tags', 'price', 'oldPrice', 'badge', 'bestSeller',
             'descriptionFa', 'descriptionEn', 'rating', 'reviewCount',
             'images', 'sizes', 'availableSizes', 'totalStock',
@@ -168,7 +169,7 @@ class AdminProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = [
-            'id', 'slug', 'name', 'maker_brand', 'genders', 'categories',
+            'id', 'slug', 'name', 'name_fa', 'maker_brand', 'genders', 'categories',
             'tags', 'price', 'old_price', 'badge', 'best_seller',
             'is_active', 'description_fa', 'description_en', 'rating',
             'review_count', 'created_at', 'updated_at', 'sizes', 'images',

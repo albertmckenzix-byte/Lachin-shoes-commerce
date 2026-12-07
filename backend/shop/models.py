@@ -44,6 +44,7 @@ class Product(models.Model):
 
     slug = models.SlugField(max_length=200, unique=True)
     name = models.CharField(max_length=200)
+    name_fa = models.CharField(max_length=200, blank=True, default='')
     maker_brand = models.CharField(max_length=50)
     genders = models.JSONField(default=list)
     categories = models.JSONField(default=list)

@@ -25,8 +25,14 @@ export default function SizeGuideModal({ isOpen, onClose, entries = [], onSelect
 
   if (!isOpen) return null
 
-  const recommended = cmToSize(footLengthCm)
-  const matchedEntry = entries.find((e) => Number(e.us) === Number(recommended.us))
+  const rawRecommended = cmToSize(footLengthCm)
+  const roundedEu = Math.ceil(rawRecommended.eu)
+  const recommended = { ...rawRecommended, eu: roundedEu }
+  const matchedEntry =
+    entries.find((e) => Number(e.eu) === roundedEu && e.available) ||
+    entries.find((e) => Math.ceil(Number(e.eu)) === roundedEu && e.available) ||
+    entries.find((e) => Number(e.eu) === roundedEu) ||
+    entries.find((e) => Math.ceil(Number(e.eu)) === roundedEu)
   const isAvailable = matchedEntry ? matchedEntry.available : false
   const pct = ((footLengthCm - MIN_CM) / (MAX_CM - MIN_CM)) * 100
 

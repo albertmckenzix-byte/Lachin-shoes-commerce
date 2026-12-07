@@ -46,8 +46,8 @@ export default function OrderSummary({ subtotal, selectedDelivery, discount, pro
   }
 
   return (
-    <div className="mt-[28px] space-y-4" role="region" aria-label={t('checkout.total')}>
-      <div className="border-b border-[#BDBDBD] pb-4">
+    <div className="mt-[37px] space-y-5" role="region" aria-label={t('checkout.total')}>
+      <div className="border-b border-[#BDBDBD] pb-[24px]">
         <div className="flex items-center gap-2">
           <label htmlFor={promoInputId} className="sr-only">{t('checkout.promocode')}</label>
           <input
@@ -59,7 +59,7 @@ export default function OrderSummary({ subtotal, selectedDelivery, discount, pro
               setPromoCode(e.target.value)
               setPromoError(false)
             }}
-            className="flex-1 h-[40px] bg-transparent border-0 border-b-[1px] border-[#BDBDBD] text-[13px] text-black placeholder-[#8a8a8a] focus:border-black focus:outline-none"
+            className="flex-1 h-[42px] bg-transparent border-0 border-b-[1px] border-[#BDBDBD] text-[13px] text-black placeholder-[#8a8a8a] focus:border-black focus:outline-none"
             dir="ltr"
             style={{ textAlign: 'start' }}
             aria-describedby={promoError ? promoErrorId : undefined}
@@ -77,7 +77,7 @@ export default function OrderSummary({ subtotal, selectedDelivery, discount, pro
         {promoError && <p id={promoErrorId} className="mt-2 text-[11px] text-red-600" role="alert">{t('checkout.invalidPromocode')}</p>}
       </div>
 
-      <div className="border-b border-[#BDBDBD] pb-4 space-y-3">
+      <div className="border-b border-[#BDBDBD] pb-[28px] space-y-3">
         <div className="flex justify-between text-[12px] text-black leading-[1.4]">
           <span>{t('checkout.subtotal')}</span>
           <span>{formatPrice(subtotal)}</span>

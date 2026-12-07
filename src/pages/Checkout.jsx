@@ -37,6 +37,8 @@ export default function Checkout() {
   const [promoCode, setPromoCode] = useState('')
   const [discount, setDiscount] = useState(0)
   const [serverError, setServerError] = useState('')
+  const [submitAttempted, setSubmitAttempted] = useState(false)
+  const [validationToast, setValidationToast] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showMobileBag, setShowMobileBag] = useState(false)
 
@@ -47,29 +49,42 @@ export default function Checkout() {
 
   const validateInformation = () => {
     const newErrors = {}
-    if (!formData.firstName.trim()) newErrors.firstName = t('checkout.requiredField')
-    if (!formData.lastName.trim()) newErrors.lastName = t('checkout.requiredField')
-    if (!formData.province?.trim()) newErrors.province = 'انتخاب استان الزامی است'
-    if (!formData.city.trim()) newErrors.city = t('checkout.requiredField')
-    if (!formData.address.trim()) newErrors.address = t('checkout.requiredField')
-    if (!formData.agreeDataProcessing) newErrors.agreeDataProcessing = t('checkout.requiredField')
-    if (!formData.agreeDataProcessingPayment) newErrors.agreeDataProcessingPayment = t('checkout.requiredField')
+    const requiredMsg = 'پر کردن این فیلد الزامی است'
+    if (!formData.firstName.trim()) newErrors.firstName = requiredMsg
+    if (!formData.lastName.trim()) newErrors.lastName = requiredMsg
+    if (!formData.province?.trim()) newErrors.province = requiredMsg
+    if (!formData.city.trim()) newErrors.city = requiredMsg
+    if (!formData.zipCode.trim()) newErrors.zipCode = requiredMsg
+    if (!formData.address.trim()) newErrors.address = requiredMsg
+    if (!formData.agreeDataProcessing) newErrors.agreeDataProcessing = requiredMsg
+    if (!formData.agreeDataProcessingPayment) newErrors.agreeDataProcessingPayment = requiredMsg
+
+    const cleanEmail = formData.email.trim()
+    if (!cleanEmail) {
+      newErrors.email = requiredMsg
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      newErrors.email = t('checkout.invalidEmail')
+    }
 
     const cleanPhone = formData.phone.trim().replace(/[\s\-]/g, '')
     if (!cleanPhone) {
-      newErrors.phone = t('checkout.requiredField')
+      newErrors.phone = requiredMsg
     } else if (!/^(\+98|0098|98|0)?9\d{9}$/.test(cleanPhone)) {
       newErrors.phone = 'شماره موبایل باید معتبر باشد (مثال: ۰۹۱۲۱۲۳۴۵۶۷)'
     }
 
-    setErrors((prev) => ({ ...prev, ...newErrors }))
+    setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
 
   const handleSubmit = async () => {
     setServerError('')
+    setSubmitAttempted(true)
     if (!validateInformation()) {
-      window.scrollTo({ top: 120, behavior: 'smooth' })
+      setServerError('لطفاً تمامی فیلدها را پر کنید.')
+      setValidationToast(true)
+      setTimeout(() => setValidationToast(false), 4500)
+      window.scrollTo({ top: 100, behavior: 'smooth' })
       return
     }
 
@@ -136,6 +151,15 @@ export default function Checkout() {
 
   return (
     <div className="min-h-screen bg-white pb-24" dir="rtl">
+      {validationToast && (
+        <div
+          role="alert"
+          className="fixed top-[98px] sm:top-[88px] inset-x-0 mx-auto z-[140] w-[calc(100%-32px)] max-w-[440px] rounded-xl border border-red-300 bg-red-600 px-4 py-3 text-white shadow-xl flex items-center gap-2.5 text-[13px] font-semibold animate-fadeIn"
+        >
+          <AlertCircle className="w-5 h-5 shrink-0 text-white" />
+          <span>لطفاً تمامی فیلدها را پر کنید</span>
+        </div>
+      )}
       <div className="ps-6 pe-6 pt-[40px] max-w-[1400px] mx-auto">
         <h1
           className="font-extrabold leading-[1.3] tracking-[0] text-black text-start mb-[40px]"
@@ -206,6 +230,7 @@ export default function Checkout() {
               setFormData={setFormData}
               errors={errors}
               setErrors={setErrors}
+              submitAttempted={submitAttempted}
               setSubmitted={() => {}}
             />
             <DeliveryOptions

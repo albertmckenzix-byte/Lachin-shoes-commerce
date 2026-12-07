@@ -70,9 +70,16 @@ export default function ProductInfo({ product }) {
         </Link>
       </div>
 
-      <h1 className="text-[36px] font-semibold leading-[1.3] tracking-[0] text-black mb-[14px]" style={{ fontSize: 'clamp(26px, 3vw, 36px)' }}>
-        {product.name || t(product.nameKey)}
-      </h1>
+      <div className="max-w-[650px] flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-[14px]">
+        <h1 className="text-[36px] font-semibold leading-[1.3] tracking-[0] text-black" style={{ fontSize: 'clamp(24px, 2.8vw, 34px)' }}>
+          {product.nameFa || product.name || t(product.nameKey)}
+        </h1>
+        {product.nameFa && product.name && (
+          <span dir="ltr" className="text-[18px] sm:text-[22px] font-medium text-[#555]">
+            {product.name}
+          </span>
+        )}
+      </div>
 
       <div className="flex items-center gap-[8px] mb-[18px]">
         <div className="flex items-center gap-[2px]">

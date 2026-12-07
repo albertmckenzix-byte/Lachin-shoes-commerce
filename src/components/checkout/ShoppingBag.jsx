@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { useCart } from '../../contexts/CartContext'
 import { useProducts } from '../../context/ProductsContext'
-import { formatPrice, formatNumber } from '../../utils/format'
+import { formatNumber } from '../../utils/format'
 import { Link } from 'react-router-dom'
 import OrderSummary from './OrderSummary'
 import { getProductImage } from '../../utils/productImages'
+import { getEuSize } from '../../data/sizes'
 
 export default function ShoppingBag({ promoCode, setPromoCode, discount, setDiscount, selectedDelivery, total, isPayDisabled, hideTitle = false, idPrefix }) {
   const { t } = useTranslation()
@@ -30,7 +31,7 @@ export default function ShoppingBag({ promoCode, setPromoCode, discount, setDisc
     <div className="lg:sticky lg:top-24">
       <div className="bg-white">
         {!hideTitle && (
-          <h2 className="text-[24px] font-normal text-black leading-[1.3] mb-6">
+          <h2 className="text-[24px] font-normal text-black leading-[1.3] mb-1">
           {t('checkout.shoppingBag')} ({formatNumber(count)})
         </h2>
         )}
@@ -48,7 +49,7 @@ export default function ShoppingBag({ promoCode, setPromoCode, discount, setDisc
               : false
 
             return (
-              <div key={`${item.productId}-${item.size}-${item.color}`} className="border-b border-[#BDBDBD] py-[16px]">
+              <div key={`${item.productId}-${item.size}-${item.color}`} className="border-b border-[#BDBDBD] pt-[8px] pb-[24px]">
                 <div className="flex gap-4">
                   <div className="w-[52px] h-[62px] bg-[#E9E9E9] flex-shrink-0 overflow-hidden relative" aria-hidden="true">
                     {getProductImage(product) ? (
@@ -62,34 +63,44 @@ export default function ShoppingBag({ promoCode, setPromoCode, discount, setDisc
                     )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-[12px] font-semibold text-black leading-[1.3] truncate">{product.name || t(product.nameKey)}</p>
-                    <div className="mt-2 flex items-center gap-2 text-[11px] leading-[1.4]">
-                      <span className="w-[56px] flex-shrink-0 text-[#8a8a8a]">{t('checkout.size')}: </span>
-                      <span className="text-black">{item.size || 'M'}</span>
-                      <span className="w-[56px] flex-shrink-0 text-[#8a8a8a]">{t('checkout.color')}: </span>
-                      <span className="text-black">{item.color || 'Black'}</span>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <p className="text-[13px] font-semibold text-black leading-[1.3] truncate">
+                        {product.nameFa || product.name || t(product.nameKey)}
+                      </p>
+                      {product.nameFa && product.name && (
+                        <span dir="ltr" className="text-[11px] text-[#666] shrink-0">
+                          {product.name}
+                        </span>
+                      )}
                     </div>
-                    <div className="mt-2 flex items-center gap-3">
-                      <div className="flex items-center gap-1">
-                        <span className="w-[56px] flex-shrink-0 text-[#8a8a8a]">{t('checkout.quantity')}: </span>
+                    <div className="mt-2.5 flex items-center justify-between gap-1.5 text-[11px] leading-[1.4]">
+                      <div className="flex items-center gap-1.5 sm:gap-2 whitespace-nowrap">
+                        <span className="text-[#8a8a8a]">{t('checkout.size')}: </span>
+                        <span className="text-black font-medium">
+                          {formatNumber(sizeEntry?.eu ?? getEuSize(Number(item.size)) ?? item.size ?? 'M')}
+                        </span>
+                        <span className="text-[#8a8a8a] ms-1 sm:ms-2">{t('checkout.color')}: </span>
+                        <span className="text-black">{item.color || 'Black'}</span>
+                      </div>
+                      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                        <span className="text-[#8a8a8a] text-[11px] sm:text-[12px]">{t('checkout.quantity')}: </span>
                         <button
                           onClick={() => updateQuantity(item.productId, item.size, item.color, item.quantity - 1)}
                           disabled={item.quantity <= 1}
-                          className="w-[22px] h-[22px] border border-[#BDBDBD] text-black text-[12px] flex items-center justify-center hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed rounded-none"
+                          className="w-[26px] h-[26px] sm:w-[30px] sm:h-[30px] border border-[#BDBDBD] text-black text-[14px] sm:text-[15px] flex items-center justify-center hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed rounded-none cursor-pointer"
                           aria-label={t('checkout.quantity') + ' ' + t('checkout.remove')}
                         >
                           −
                         </button>
-                        <span className="w-[24px] text-center text-black">{formatNumber(item.quantity)}</span>
+                        <span className="w-[20px] sm:w-[28px] text-center text-[12px] sm:text-[13px] font-medium text-black">{formatNumber(item.quantity)}</span>
                         <button
                           onClick={() => updateQuantity(item.productId, item.size, item.color, item.quantity + 1)}
-                          className="w-[22px] h-[22px] border border-[#BDBDBD] text-black text-[12px] flex items-center justify-center hover:bg-gray-100 rounded-none"
+                          className="w-[26px] h-[26px] sm:w-[30px] sm:h-[30px] border border-[#BDBDBD] text-black text-[14px] sm:text-[15px] flex items-center justify-center hover:bg-gray-100 rounded-none cursor-pointer"
                           aria-label={t('checkout.quantity') + ' ' + t('checkout.add')}
                         >
                           +
                         </button>
                       </div>
-                      <span className="text-[13px] font-medium text-black ms-auto">{formatPrice(product.price * item.quantity)}</span>
                     </div>
                     {exceedsStock && (
                       <p className="mt-1 text-[11px] text-[#B3261E]">
