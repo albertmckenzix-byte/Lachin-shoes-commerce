@@ -223,7 +223,7 @@ export default function OrderSuccess() {
           <div>
             <span className="text-gray-500 block text-xs">روش ارسال</span>
             <span className="font-medium text-black">
-              {order.deliveryMethod === 'express' ? 'ارسال اکسپرس (پیشتاز)' : 'ارسال استاندارد'}
+              {order.deliveryMethod === 'express' ? 'ارسال با تیپاکس (پس‌کرایه)' : 'ارسال با پست پیشتاز (پس‌کرایه)'}
             </span>
           </div>
         </div>
@@ -268,7 +268,7 @@ export default function OrderSuccess() {
           </div>
           <div className="flex justify-between text-sm text-gray-600">
             <span>هزینه ارسال</span>
-            <span>{shippingFee === 0 ? 'رایگان' : formatPrice(shippingFee)}</span>
+            <span>{shippingFee === 0 ? 'پس‌کرایه' : formatPrice(shippingFee)}</span>
           </div>
           {discountTotal > 0 && (
             <div className="flex justify-between text-sm text-emerald-600 font-medium">

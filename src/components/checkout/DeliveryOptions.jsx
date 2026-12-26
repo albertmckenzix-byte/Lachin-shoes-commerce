@@ -20,7 +20,10 @@ export default function DeliveryOptions({ selectedMethod, setSelectedMethod }) {
 
   return (
     <div className="mt-14 space-y-4">
-      <h2 className="text-[24px] font-normal text-black leading-[1.3] mb-5">{t('checkout.delivery')}</h2>
+      <div className="mb-5">
+        <h2 className="text-[24px] font-normal text-black leading-[1.3]">{t('checkout.delivery')}</h2>
+        <p className="text-[12px] text-gray-500 mt-1">{t('checkout.deliverySubtitle')}</p>
+      </div>
       <div role="radiogroup" aria-label={t('checkout.delivery')} className="space-y-4">
         {deliveryOptions.map((option) => (
           <label

@@ -8,6 +8,7 @@ import { useCustomerAuth } from '../contexts/CustomerAuthContext'
 import { useLocation } from 'react-router-dom'
 import { Link } from 'react-router-dom'
 import { formatNumber } from '../utils/format'
+import logoImg from '../assets/logo.png'
 import SearchOverlay from './SearchOverlay'
 
 const HEADER_HEIGHT = 56
@@ -71,8 +72,12 @@ export default function Header() {
       className={`${positionClass} inset-x-0 z-50 h-[64px] sm:h-[56px] px-4 sm:px-5 flex items-center transition-colors duration-300 ${topPosition} ${isOverHero ? 'bg-transparent' : 'bg-white border-b border-[#E5E5E5]'}`}
     >
       <div dir="ltr" className="w-full flex items-center justify-between">
-        <Link to="/" className={`text-[27px] sm:text-[22px] font-medium ${isOverHero ? 'text-white' : 'text-black'}`}>
-          <bdi dir="ltr" className="inline-block">{t('header.brand')}</bdi>
+        <Link to="/" className="flex items-center shrink-0 -ml-3 sm:ml-0" aria-label={t('header.brand')}>
+          <img
+            src={logoImg}
+            alt={t('header.brand')}
+            className={`h-[46px] sm:h-[50px] w-auto object-contain transition-[filter] duration-300 ${isOverHero ? '' : 'brightness-0'}`}
+          />
         </Link>
         <div className="flex items-center gap-[18px] sm:gap-[14px]">
           <button

@@ -5,9 +5,9 @@ import { submitContactMessage } from '../api/contact'
 
 // Default shop location coordinates / query - easily customizable
 const SHOP_LOCATION = {
-  query: 'Tehran, Valiasr St',
-  directUrl: 'https://www.google.com/maps/search/?api=1&query=Tehran+Valiasr+St',
-  zoom: 15,
+  query: 'Tabriz, Shahnaz, Valman, Mahestan Shopping Center',
+  directUrl: 'https://www.google.com/maps/search/?api=1&query=Tabriz+Shahnaz+Valman+Mahestan',
+  zoom: 16,
 }
 
 let footerBgImg = null
@@ -121,7 +121,8 @@ const handleChange = (field, value) => {
   // Read arrays from translation files with returnObjects: true
   const addressLines = Array.isArray(t('contact.address.lines', { returnObjects: true })) ? t('contact.address.lines', { returnObjects: true }) : []
   const hoursLines = Array.isArray(t('contact.workingHours.lines', { returnObjects: true })) ? t('contact.workingHours.lines', { returnObjects: true }) : []
-  const phoneValue = t('contact.phone.value')
+  const rawPhoneLines = t('contact.phone.lines', { returnObjects: true })
+  const phoneLines = Array.isArray(rawPhoneLines) ? rawPhoneLines : [t('contact.phone.value')].filter(Boolean)
   const emailValue = t('contact.email.value')
   const infoText = t('contact.info.text')
   const titleText = t('contact.title')
@@ -296,9 +297,13 @@ const handleChange = (field, value) => {
           {/* PHONE block - row 1, col 4 (far left) */}
           <div style={{ gridArea: 'phone', minWidth: '200px', marginTop: '34px' }}>
             <span style={labelStyle}>{t('contact.phone.label')}</span>
-            <div style={{ ...valueStyle, marginTop: '4px' }}>
-              {phoneValue}
-            </div>
+            {phoneLines.map((line, i) => (
+              <div key={i} style={{ ...valueStyle, marginTop: '4px' }}>
+                <span dir="ltr" style={{ display: 'inline-block' }}>
+                  {line}
+                </span>
+              </div>
+            ))}
           </div>
 
           {/* WORKING HOURS block - row 2, col 3 */}
@@ -485,9 +490,9 @@ const handleChange = (field, value) => {
             display: grid !important;
             grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
             grid-template-areas:
-              "form    form"
               "address phone"
               "hours   email"
+              "form    form"
               "info    info" !important;
             grid-template-rows: auto auto auto auto !important;
             column-gap: 20px !important;
@@ -507,14 +512,13 @@ const handleChange = (field, value) => {
           }
           .contact-grid > div:first-child {
             grid-area: info !important;
+            margin-top: 8px !important;
           }
           .contact-grid > div:nth-child(2) {
             grid-area: address !important;
-            margin-top: 8px !important;
           }
           .contact-grid > div:nth-child(3) {
             grid-area: phone !important;
-            margin-top: 8px !important;
           }
           .contact-grid > div:nth-child(4) {
             grid-area: hours !important;
@@ -524,7 +528,7 @@ const handleChange = (field, value) => {
           }
           .contact-grid > div:nth-child(6) {
             grid-area: form !important;
-            margin-top: 14px !important;
+            margin-top: 8px !important;
           }
           .contact-map-block > div:nth-child(2) {
             height: 240px !important;

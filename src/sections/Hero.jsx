@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import heroBg from '../assets/hero.png'
+import heroBg from '../assets/hero.webp'
 import FeaturedProductCard from '../components/FeaturedProductCard'
 import { Link } from 'react-router-dom'
 
@@ -14,9 +14,9 @@ export default function Hero() {
       <img
         src={heroBg}
         alt=""
-        className="absolute inset-0 w-full h-full object-cover object-[53%_48%] z-0 md:fixed md:w-full md:h-screen"
+        className="absolute inset-0 w-full h-full object-cover object-center z-0 md:fixed md:w-full md:h-screen"
       />
-      <div className="absolute inset-0 z-[1] bg-gradient-to-r from-black/50 via-black/10 to-transparent rtl:bg-gradient-to-l pointer-events-none" />
+      <div className="absolute inset-0 z-[1] bg-gradient-to-r from-black/40 via-transparent to-transparent rtl:bg-gradient-to-l pointer-events-none" />
 
       <div className="absolute inset-x-0 top-0 bottom-[190px] md:bottom-0 md:inset-y-0 start-0 z-10 flex flex-col justify-center items-start text-start ps-5 pe-5 md:pe-0">
         <div className="flex flex-col items-start gap-[14px] text-white w-full">

@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from 'react'
+import { useState, useCallback, useRef, useEffect } from 'react'
 import { getProductGallery } from '../../utils/productImages'
 
 const LENS_SIZE = 150
@@ -9,10 +9,36 @@ export default function Gallery({ product }) {
   const [isZoomed, setIsZoomed] = useState(false)
   const [mobileZoomActive, setMobileZoomActive] = useState(false)
   const [lensState, setLensState] = useState({ x: 160, y: 160, width: 340, height: 340 })
+  const galleryRef = useRef(null)
   const holdTimerRef = useRef(null)
   const touchStartPosRef = useRef({ x: 0, y: 0 })
+  const mobileZoomActiveRef = useRef(false)
 
   const images = getProductGallery(product)
+
+  useEffect(() => {
+    const el = galleryRef.current
+    if (!el) return
+    const preventScrollWhileZoomed = (e) => {
+      if (mobileZoomActiveRef.current) {
+        e.preventDefault()
+      }
+    }
+    el.addEventListener('touchmove', preventScrollWhileZoomed, { passive: false })
+    return () => el.removeEventListener('touchmove', preventScrollWhileZoomed)
+  }, [])
+
+  useEffect(() => {
+    if (!mobileZoomActive) return
+    const prevHtmlOverflow = document.documentElement.style.overflow
+    const prevBodyOverflow = document.body.style.overflow
+    document.documentElement.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow
+      document.body.style.overflow = prevBodyOverflow
+    }
+  }, [mobileZoomActive])
 
   const updateLensPosition = useCallback((clientX, clientY, target) => {
     const rect = target.getBoundingClientRect()
@@ -34,6 +60,7 @@ export default function Gallery({ product }) {
     touchStartPosRef.current = { x: clientX, y: clientY }
     clearTimeout(holdTimerRef.current)
     holdTimerRef.current = setTimeout(() => {
+      mobileZoomActiveRef.current = true
       updateLensPosition(clientX, clientY, target)
       setMobileZoomActive(true)
     }, 180)
@@ -42,7 +69,7 @@ export default function Gallery({ product }) {
   const handleTouchMove = useCallback((e) => {
     const touch = e.touches?.[0]
     if (!touch) return
-    if (!mobileZoomActive) {
+    if (!mobileZoomActiveRef.current) {
       const dx = Math.abs(touch.clientX - touchStartPosRef.current.x)
       const dy = Math.abs(touch.clientY - touchStartPosRef.current.y)
       if (dx > 8 || dy > 8) {
@@ -51,10 +78,11 @@ export default function Gallery({ product }) {
       return
     }
     updateLensPosition(touch.clientX, touch.clientY, e.currentTarget)
-  }, [mobileZoomActive, updateLensPosition])
+  }, [updateLensPosition])
 
   const handleTouchEnd = useCallback(() => {
     clearTimeout(holdTimerRef.current)
+    mobileZoomActiveRef.current = false
     setMobileZoomActive(false)
   }, [])
 
@@ -80,8 +108,9 @@ export default function Gallery({ product }) {
   return (
     <div className="w-full lg:sticky lg:top-6 lg:self-start">
       <div
-        className={`relative aspect-square max-h-[460px] bg-[#F7F7F7] sm:cursor-none ${mobileZoomActive ? 'touch-none' : ''}`}
-        style={{ background: '#F7F7F7' }}
+        ref={galleryRef}
+        className={`relative aspect-square max-h-[460px] bg-[#F7F7F7] select-none sm:cursor-none ${mobileZoomActive ? 'touch-none' : ''}`}
+        style={{ background: '#F7F7F7', WebkitTouchCallout: 'none' }}
         onMouseEnter={() => setIsZoomed(true)}
         onMouseLeave={() => setIsZoomed(false)}
         onMouseMove={handleMouseMove}
@@ -95,7 +124,9 @@ export default function Gallery({ product }) {
             <img
               src={images[activeIndex]}
               alt=""
+              draggable={false}
               className="w-full h-full object-contain p-6 mix-blend-multiply select-none"
+              style={{ WebkitTouchCallout: 'none' }}
             />
             {showLens && (
               <div

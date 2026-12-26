@@ -124,7 +124,7 @@
   white-space: nowrap;
   width: max-content;
   height: 100%;
-  animation: marquee 30s linear infinite;
+  animation: marquee-rtl 30s linear infinite;
 }
 
 .marquee-track:hover {

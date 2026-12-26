@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import aboutBg from '../assets/images/about.png'
+import aboutBg from '../assets/images/about.webp'
 import WhatWeStandFor from '../sections/WhatWeStandFor'
 import FAQ from '../sections/FAQ'
 

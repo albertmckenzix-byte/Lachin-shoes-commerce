@@ -85,8 +85,8 @@
     "decreaseQuantity": "Decrease quantity",
     "increaseQuantity": "Increase quantity",
     "saleBadge": "SALE",
-    "freeShippingTitle": "Free shipping on orders over {{amount}}",
-    "freeShippingText": "Standard shipping is free and international orders are included in this offer.",
+    "freeShippingTitle": "Nationwide Shipping (Pishtaz Post & Tipax)",
+    "freeShippingText": "Shipped via Pishtaz Post or Tipax (pay on delivery) • Delivery within 7 to 10 business days",
     "buyNow": "Buy Now",
     "selectSizeError": "Please select a size",
     "total": "Total"
@@ -94,8 +94,8 @@
   "productAccordion": {
     "reviews": "Reviews",
     "shipping": "Shipping Method",
-    "standardShipping": "Standard Shipping: Free, delivery within 5-7 days",
-    "expressShipping": "Express Shipping: {{expressFee}}, delivery within 1-3 days"
+    "standardShipping": "Pishtaz Post (Pay on delivery) — Nationwide shipping, delivery within 7 to 10 business days",
+    "expressShipping": "Tipax (Pay on delivery) — Nationwide shipping, delivery within 7 to 10 business days"
   },
   "relatedProducts": {
     "label": "You may also like",
@@ -305,20 +305,20 @@
     },
     "address": {
       "label": "ADDRESS",
-      "lines": ["123 Example Street,", "City, Country"]
+      "lines": ["Shahnaz St, Valman Intersection,", "Mahestan Shopping Center, No. 3, Lachin Shoes, Tabriz"]
     },
     "map": {
       "label": "STORE LOCATION",
       "openInMaps": "Open in Google Maps",
-      "addressHint": "Tehran, Valiasr St"
+      "addressHint": "Tabriz, Shahnaz St, Mahestan Center"
     },
     "workingHours": {
       "label": "WORKING HOURS",
-      "lines": ["Monday – Sunday", "9:00 AM – 6:00 PM"]
+      "lines": ["Saturday – Friday", "10:00 AM – 10:00 PM"]
     },
     "phone": {
       "label": "PHONE",
-      "value": "+1 (000) 000-0000"
+      "lines": ["0413 5564593", "09351592825"]
     },
     "email": {
       "label": "EMAIL",
@@ -350,12 +350,14 @@
     "consent": "I agree to <1>data processing</1>",
     "dataProcessingLink": "data processing",
     "delivery": "Delivery",
-    "standardDelivery": "Standard Delivery",
-    "standardDeliverySubtitle": "Delivery within 5-7 days",
-    "standardDeliveryPrice": "Free",
-    "expressDelivery": "Express Shipping",
-    "expressDeliverySubtitle": "Delivery within 1-3 days",
-    "expressDeliveryPrice": "{{expressFee}}",
+    "deliverySubtitle": "Nationwide shipping • Delivery within 7 to 10 business days",
+    "standardDelivery": "Pishtaz Post (Cash on Delivery)",
+    "standardDeliverySubtitle": "Nationwide shipping • Delivery within 7 to 10 business days",
+    "standardDeliveryPrice": "Pay on delivery",
+    "expressDelivery": "Tipax (Cash on Delivery)",
+    "expressDeliverySubtitle": "Nationwide shipping • Delivery within 7 to 10 business days",
+    "expressDeliveryPrice": "Pay on delivery",
+    "cashOnDelivery": "Pay on delivery",
     "payment": "Payment",
     "shetabPayment": "Online Payment (Shetab Network)",
     "shetabSubtitle": "Direct connection to Shaparak gateway with all Iranian bank cards",

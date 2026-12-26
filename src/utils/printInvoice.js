@@ -37,7 +37,7 @@ export function printOrderInvoice(order) {
   const custAddress = order.customer?.address || `${custCity}`
   const paymentStatusStr = PAYMENT_STATUS_LABELS[order.paymentStatus || order.payment_status] || order.paymentStatus || 'نامشخص'
   const orderStatusStr = STATUS_LABELS[order.status] || order.status || 'ثبت شده'
-  const deliveryStr = order.deliveryMethod === 'express' || order.delivery_method === 'express' ? 'پست پیشتاز (اکسپرس)' : 'ارسال استاندارد'
+  const deliveryStr = order.deliveryMethod === 'express' || order.delivery_method === 'express' ? 'تیپاکس (پس‌کرایه)' : 'پست پیشتاز (پس‌کرایه)'
   const trackingCode = order.transactionId || order.transaction_id || '-'
   const postalCode = order.customer?.postal_code || order.customer?.zipCode || '-'
 
@@ -287,7 +287,7 @@ export function printOrderInvoice(order) {
           </tr>
           <tr>
             <td>هزینه بسته‌بندی و ارسال:</td>
-            <td style="text-align: left;">${shippingFee === 0 ? 'رایگان' : formatPrice(shippingFee)}</td>
+            <td style="text-align: left;">${shippingFee === 0 ? 'پس‌کرایه' : formatPrice(shippingFee)}</td>
           </tr>
           ${discountTotal > 0 ? `
           <tr>

@@ -85,8 +85,8 @@
     "decreaseQuantity": "کاهش تعداد",
     "increaseQuantity": "افزایش تعداد",
     "saleBadge": "حراج",
-    "freeShippingTitle": "ارسال رایگان برای سفارش‌های بالای {{amount}}",
-    "freeShippingText": "ارسال استاندارد رایگان است و سفارش‌های بین‌المللی هم شامل این پیشنهاد می‌شوند.",
+    "freeShippingTitle": "ارسال به کل کشور (پست پیشتاز و تیپاکس)",
+    "freeShippingText": "ارسال با پست پیشتاز یا تیپاکس به‌صورت پس‌کرایه • زمان ارسال بین ۷ الی ۱۰ روز کاری",
     "buyNow": "همین حالا بخر",
     "selectSizeError": "لطفاً سایز را انتخاب کنید",
     "total": "مجموع"
@@ -94,8 +94,8 @@
   "productAccordion": {
     "reviews": "نظرات",
     "shipping": "روش ارسال",
-    "standardShipping": "ارسال استاندارد: رایگان، تحویل ظرف ۵ تا ۷ روز",
-    "expressShipping": "ارسال اکسپرس: {{expressFee}}، تحویل ظرف ۱ تا ۳ روز"
+    "standardShipping": "ارسال با پست پیشتاز (به‌صورت پس‌کرایه) — ارسال به کل کشور، زمان ارسال بین ۷ الی ۱۰ روز کاری",
+    "expressShipping": "ارسال با تیپاکس (به‌صورت پس‌کرایه) — ارسال به کل کشور، زمان ارسال بین ۷ الی ۱۰ روز کاری"
   },
   "relatedProducts": {
     "label": "شاید این‌ها را هم دوست داشته باشید",
@@ -305,20 +305,20 @@
     },
     "address": {
       "label": "آدرس",
-      "lines": ["۱۲۳ خیابان مثال،", "شهر، کشور"]
+      "lines": ["تبریز.شهناز تقاطع والمان", "مرکز خرید مهستان پلاک۳ کفش لاچین"]
     },
     "map": {
       "label": "موقعیت فروشگاه",
       "openInMaps": "مسیریابی در نقشه",
-      "addressHint": "تهران، خیابان ولیعصر"
+      "addressHint": "تبریز، شهناز، تقاطع والمان، مرکز خرید مهستان"
     },
     "workingHours": {
       "label": "ساعات کاری",
-      "lines": ["شنبه – یکشنبه", "۹:۰۰ صبح – ۶:۰۰ عصر"]
+      "lines": ["شنبه تا جمعه", "۱۰:۰۰ صبح – ۱۰:۰۰ شب"]
     },
     "phone": {
       "label": "تلفن",
-      "value": "+۱ (۰۰۰) ۰۰۰-۰۰۰۰"
+      "lines": ["۰۴۱۳ ۵۵۶۴۵۹۳", "۰۹۳۵۱۵۹۲۸۲۵"]
     },
     "email": {
       "label": "ایمیل",
@@ -350,12 +350,14 @@
     "consent": "با <1>پردازش اطلاعات</1> من موافقم",
     "dataProcessingLink": "پردازش اطلاعات",
     "delivery": "روش ارسال",
-    "standardDelivery": "ارسال استاندارد",
-    "standardDeliverySubtitle": "تحویل ظرف ۵ تا ۷ روز",
-    "standardDeliveryPrice": "رایگان",
-    "expressDelivery": "ارسال اکسپرس",
-    "expressDeliverySubtitle": "تحویل ظرف ۱ تا ۳ روز",
-    "expressDeliveryPrice": "{{expressFee}}",
+    "deliverySubtitle": "ارسال به کل کشور • زمان ارسال بین ۷ الی ۱۰ روز کاری",
+    "standardDelivery": "ارسال با پست پیشتاز (به‌صورت پس‌کرایه)",
+    "standardDeliverySubtitle": "ارسال به کل کشور • زمان ارسال بین ۷ الی ۱۰ روز کاری",
+    "standardDeliveryPrice": "پس‌کرایه",
+    "expressDelivery": "ارسال با تیپاکس (به‌صورت پس‌کرایه)",
+    "expressDeliverySubtitle": "ارسال به کل کشور • زمان ارسال بین ۷ الی ۱۰ روز کاری",
+    "expressDeliveryPrice": "پس‌کرایه",
+    "cashOnDelivery": "پس‌کرایه",
     "payment": "پرداخت",
     "shetabPayment": "پرداخت اینترنتی (کلیه کارت‌های عضو شتاب)",
     "shetabSubtitle": "اتصال مستقیم به درگاه امن شاپرک با کلیه کارت‌های بانکی کشور",

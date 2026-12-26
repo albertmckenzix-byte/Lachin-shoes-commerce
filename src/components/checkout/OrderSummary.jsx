@@ -1,17 +1,15 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useCart } from '../../contexts/CartContext'
 import { formatPrice } from '../../utils/format'
-import { EXPRESS_SHIPPING_FEE } from '../../config'
 import { checkCoupon } from '../../api/orders'
 
-export default function OrderSummary({ subtotal, selectedDelivery, discount, promoCode, setPromoCode, setDiscount, idPrefix = 'desktop' }) {
+export default function OrderSummary({ subtotal, discount, promoCode, setPromoCode, setDiscount, idPrefix = 'desktop' }) {
   const { t } = useTranslation()
   const [promoError, setPromoError] = useState(false)
   const [checkingPromo, setCheckingPromo] = useState(false)
 
-  const shippingCost = selectedDelivery === 'express' ? EXPRESS_SHIPPING_FEE : 0
-  const shippingText = selectedDelivery === 'express' ? formatPrice(EXPRESS_SHIPPING_FEE) : t('checkout.free')
+  const shippingCost = 0
+  const shippingText = t('checkout.cashOnDelivery')
   const discountAmount = discount || 0
   const total = subtotal + shippingCost - discountAmount
   const promoInputId = `${idPrefix}-promoCode`

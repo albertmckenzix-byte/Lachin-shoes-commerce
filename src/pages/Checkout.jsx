@@ -9,7 +9,6 @@ import DeliveryOptions from '../components/checkout/DeliveryOptions'
 import PaymentOptions from '../components/checkout/PaymentOptions'
 import ShoppingBag from '../components/checkout/ShoppingBag'
 import { formatPrice, formatNumber } from '../utils/format'
-import { EXPRESS_SHIPPING_FEE } from '../config'
 import { createOrder, requestPayment } from '../api/orders'
 
 export default function Checkout() {
@@ -42,7 +41,7 @@ export default function Checkout() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showMobileBag, setShowMobileBag] = useState(false)
 
-  const shippingCost = selectedDelivery === 'express' ? EXPRESS_SHIPPING_FEE : 0
+  const shippingCost = 0
   const discountAmount = discount || 0
   const total = Math.max(0, subtotal + shippingCost - discountAmount)
   const isPayDisabled = items.length === 0 || isSubmitting
