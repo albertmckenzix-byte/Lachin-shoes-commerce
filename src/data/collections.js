@@ -5,17 +5,20 @@ import collectionKids from '../assets/collection-kids.webp'
 export const collections = [
   {
     id: 1,
-    labelKey: 'collections.collections.2.name',
-    image: collectionPerformance,
-  },
-  {
-    id: 2,
-    labelKey: 'collections.collections.0.name',
+    category: 'limited-edition',
+    labelKey: 'allProducts.categories.limitedEdition',
     image: collectionLimited,
   },
   {
+    id: 2,
+    category: 'best-sellers',
+    labelKey: 'allProducts.categories.bestSellers',
+    image: collectionPerformance,
+  },
+  {
     id: 3,
-    labelKey: 'collections.collections.3.name',
+    category: 'special-discount',
+    labelKey: 'allProducts.categories.specialDiscount',
     image: collectionKids,
   },
 ]

@@ -7,10 +7,9 @@ import { toPersianDigits } from '../utils/toPersianDigits'
 
 const CATEGORIES = [
   { key: 'all', labelKey: 'allProducts.categories.all' },
-  { key: 'best-sellers', labelKey: 'allProducts.categories.bestSellers' },
   { key: 'limited-edition', labelKey: 'allProducts.categories.limitedEdition' },
-  { key: 'performance-series', labelKey: 'allProducts.categories.performanceSeries' },
-  { key: 'kids', labelKey: 'allProducts.categories.kidsCollection' },
+  { key: 'best-sellers', labelKey: 'allProducts.categories.bestSellers' },
+  { key: 'special-discount', labelKey: 'allProducts.categories.specialDiscount' },
 ]
 
 const PRICE_STEP = 100000
@@ -252,7 +251,7 @@ export default function FilterPanel({
             }`}
           >
             <div className="overflow-hidden">
-              <div className="px-4 py-4" dir="rtl">
+              <div className="px-4 py-4" dir="ltr">
                 <div className="relative w-full h-4">
                   <div
                     className="absolute inset-x-0 h-[1px] bg-[#D1D5DB] pointer-events-none"
@@ -263,8 +262,8 @@ export default function FilterPanel({
                     style={{
                       top: '50%',
                       transform: 'translateY(-50%)',
-                      right: `${pMin}%`,
-                      left: `${100 - pMax}%`,
+                      left: `${pMin}%`,
+                      right: `${100 - pMax}%`,
                     }}
                   />
                   <div className="absolute inset-0">
@@ -299,10 +298,10 @@ export default function FilterPanel({
                   </div>
                 </div>
                 <div className="mt-3 flex items-center justify-between text-[12px] font-medium text-black whitespace-nowrap">
-                  <span>
+                  <span dir="rtl">
                     {t('filters.from')} {formatPrice(priceMin)}
                   </span>
-                  <span>
+                  <span dir="rtl">
                     {t('filters.to')} {formatPrice(priceMax)}
                   </span>
                 </div>
@@ -474,7 +473,7 @@ export default function FilterPanel({
           </button>
 
           {sidebarExpanded.price && (
-            <div className="mt-4" dir="rtl">
+            <div className="mt-4" dir="ltr">
               <div className="relative w-full h-4">
                 <div
                   className="absolute inset-x-0 h-[1px] bg-[#D1D5DB] pointer-events-none"
@@ -485,8 +484,8 @@ export default function FilterPanel({
                   style={{
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    right: `${pMin}%`,
-                    left: `${100 - pMax}%`,
+                    left: `${pMin}%`,
+                    right: `${100 - pMax}%`,
                   }}
                 />
                 <div className="absolute inset-0">
@@ -521,10 +520,10 @@ export default function FilterPanel({
                 </div>
               </div>
               <div className="mt-3 flex items-center justify-between text-[12px] font-medium text-black whitespace-nowrap">
-                <span>
+                <span dir="rtl">
                   {t('filters.from')} {formatPrice(priceMin)}
                 </span>
-                <span>
+                <span dir="rtl">
                   {t('filters.to')} {formatPrice(priceMax)}
                 </span>
               </div>

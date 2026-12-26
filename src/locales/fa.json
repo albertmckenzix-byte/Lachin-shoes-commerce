@@ -56,8 +56,9 @@
     "about": "درباره ما",
     "shop": "فروشگاه",
     "allProducts": "همه محصولات",
-    "bestSellers": "پرفروش‌ترین‌ها",
+    "bestSellers": "سری پرفروش",
     "limitedEdition": "نسخه محدود",
+    "specialDiscount": "تخفیف ویژه",
     "performanceSeries": "سری پرفورمنس",
     "kidsShoes": "کفش بچگانه",
     "close": "بستن"
@@ -178,7 +179,7 @@
     "viewAll": "مشاهده همه"
   },
   "promo": {
-    "headline": "۲۰٪ تخفیف مدل‌های بچگانه",
+    "headline": "۲۰٪ تخفیف مدل‌های ویژه",
     "subhead": "پیشنهاد ویژه، فقط یک بار",
     "readMore": "بیشتر بخوانید"
   },
@@ -227,8 +228,9 @@
     "clearFilters": "پاک کردن فیلترها",
     "categories": {
       "all": "همه محصولات",
-      "bestSellers": "پرفروش‌ترین‌ها",
+      "bestSellers": "سری پرفروش",
       "limitedEdition": "نسخه محدود",
+      "specialDiscount": "تخفیف ویژه",
       "performanceSeries": "سری پرفورمنس",
       "kidsCollection": "مجموعه بچگانه"
     },
@@ -324,7 +326,7 @@
     },
     "email": {
       "label": "ایمیل",
-      "value": "hello@lachin.example"
+      "value": "info@lachinshoes.ir"
     },
     "form": {
       "namePlaceholder": "نام",

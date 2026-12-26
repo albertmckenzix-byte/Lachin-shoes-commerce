@@ -5,20 +5,7 @@ export default function CollectionCard({ collection }) {
   const { t } = useTranslation()
   const label = t(collection.labelKey)
 
-  const getCategory = (label) => {
-    switch (label) {
-      case 'PERFORMANCE SERIES':
-        return 'performance-series'
-      case 'LIMITED EDITION':
-        return 'limited-edition'
-      case 'KIDS COLLECTION':
-        return 'kids'
-      default:
-        return ''
-    }
-  }
-
-  const category = getCategory(label)
+  const category = collection.category || ''
   const href = category ? `/all-products?category=${category}` : '/all-products'
 
   return (

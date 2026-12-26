@@ -12,10 +12,9 @@ import { toPersianDigits } from '../utils/toPersianDigits'
 
 const CATEGORIES = [
   { key: 'all', labelKey: 'allProducts.categories.all' },
-  { key: 'best-sellers', labelKey: 'allProducts.categories.bestSellers' },
   { key: 'limited-edition', labelKey: 'allProducts.categories.limitedEdition' },
-  { key: 'performance-series', labelKey: 'allProducts.categories.performanceSeries' },
-  { key: 'kids', labelKey: 'allProducts.categories.kidsCollection' },
+  { key: 'best-sellers', labelKey: 'allProducts.categories.bestSellers' },
+  { key: 'special-discount', labelKey: 'allProducts.categories.specialDiscount' },
 ]
 
 const SORT_OPTIONS = [
@@ -190,7 +189,12 @@ export default function AllProducts() {
 
   const filteredProducts = useMemo(() => {
     let result = products.filter((p) => {
-      if (category !== 'all' && !p.categories.includes(category)) return false
+      if (category === 'special-discount') {
+        const hasDiscount = (p.oldPrice && p.oldPrice > p.price) || p.badge === 'SALE' || p.categories.includes('special-discount')
+        if (!hasDiscount) return false
+      } else if (category !== 'all' && !p.categories.includes(category)) {
+        return false
+      }
       if (p.price < priceRange[0] || p.price > priceRange[1]) return false
       if (gender && !p.genders.includes(gender)) return false
       if (selectedBrands.length > 0 && !selectedBrands.includes(p.makerBrand)) return false
@@ -208,7 +212,10 @@ export default function AllProducts() {
     brands.forEach(b => { counts[b.key] = 0 })
     products.forEach(p => {
       if (gender && !p.genders.includes(gender)) return
-      if (category !== 'all' && !p.categories.includes(category)) return
+      if (category === 'special-discount') {
+        const hasDiscount = (p.oldPrice && p.oldPrice > p.price) || p.badge === 'SALE' || p.categories.includes('special-discount')
+        if (!hasDiscount) return
+      } else if (category !== 'all' && !p.categories.includes(category)) return
       if (p.price < priceRange[0] || p.price > priceRange[1]) return
       if (p.makerBrand && counts[p.makerBrand] !== undefined) {
         counts[p.makerBrand]++

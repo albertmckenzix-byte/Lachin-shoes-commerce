@@ -22,10 +22,10 @@ function formatReviewCountPersian(count) {
 
 function getCategoryLink(category) {
   switch (category) {
-    case 'running-shoes':
-      return '/all-products?category=performance-series'
-    case 'kids-shoes':
-      return '/all-products?category=kids'
+    case 'limited-edition':
+      return '/all-products?category=limited-edition'
+    case 'best-sellers':
+      return '/all-products?category=best-sellers'
     default:
       return '/all-products'
   }
@@ -33,12 +33,12 @@ function getCategoryLink(category) {
 
 function getCategoryLabel(category, t) {
   switch (category) {
-    case 'running-shoes':
-      return t('menu.performanceSeries')
-    case 'kids-shoes':
-      return t('menu.kidsShoes')
+    case 'limited-edition':
+      return t('allProducts.categories.limitedEdition')
+    case 'best-sellers':
+      return t('allProducts.categories.bestSellers')
     default:
-      return ''
+      return t('allProducts.categories.all')
   }
 }
 

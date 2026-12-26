@@ -8,10 +8,9 @@ import { Link, useLocation } from 'react-router-dom'
 
 const SUBMENU_ROUTES = {
   'menu.allProducts': '/all-products',
-  'menu.bestSellers': '/all-products?category=best-sellers',
   'menu.limitedEdition': '/all-products?category=limited-edition',
-  'menu.performanceSeries': '/all-products?category=performance-series',
-  'menu.kidsShoes': '/all-products?category=kids',
+  'menu.bestSellers': '/all-products?category=best-sellers',
+  'menu.specialDiscount': '/all-products?category=special-discount',
   'filters.men': '/all-products?gender=men',
   'filters.women': '/all-products?gender=women',
 }

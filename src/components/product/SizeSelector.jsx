@@ -43,7 +43,9 @@ export default function SizeSelector({ product, selectedUsSize, onSizeChange, sh
         stock: s.stock || 0,
         available: s.available !== false && (s.stock || 0) > 0,
       })),
-  ].sort((a, b) => a.us - b.us)
+  ]
+    .filter((entry) => Number.isInteger(entry.eu))
+    .sort((a, b) => a.us - b.us)
 
   const systems = [
     { key: 'us', label: t('purchasePanel.sizeSystems.us') },

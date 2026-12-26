@@ -58,6 +58,7 @@
     "allProducts": "ALL PRODUCTS",
     "bestSellers": "BEST SELLERS",
     "limitedEdition": "LIMITED EDITION",
+    "specialDiscount": "SPECIAL OFFERS",
     "performanceSeries": "PERFORMANCE SERIES",
     "kidsShoes": "KIDS SHOES",
     "close": "CLOSE"
@@ -178,7 +179,7 @@
     "viewAll": "VIEW ALL"
   },
   "promo": {
-    "headline": "20% Off Kids Styles",
+    "headline": "20% Off Selected Styles",
     "subhead": "Exclusive, one-time offer",
     "readMore": "READ MORE"
   },
@@ -229,6 +230,7 @@
       "all": "All Products",
       "bestSellers": "Best Sellers",
       "limitedEdition": "Limited Edition",
+      "specialDiscount": "Special Offers",
       "performanceSeries": "Performance Series",
       "kidsCollection": "Kids Collection"
     },
@@ -324,7 +326,7 @@
     },
     "email": {
       "label": "EMAIL",
-      "value": "hello@lachin.example"
+      "value": "info@lachinshoes.ir"
     },
     "form": {
       "namePlaceholder": "Name",

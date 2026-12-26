@@ -9,10 +9,9 @@ export const menuData = [
     expandedKey: 'shop',
     children: [
       'menu.allProducts',
-      'menu.bestSellers',
       'menu.limitedEdition',
-      'menu.performanceSeries',
-      'menu.kidsShoes',
+      'menu.bestSellers',
+      'menu.specialDiscount',
     ],
   },
   {

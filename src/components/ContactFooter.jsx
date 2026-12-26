@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MapPin, ExternalLink, Check } from 'lucide-react'
 import { submitContactMessage } from '../api/contact'
+import devaraLogo from '../assets/Devara.webp'
 
 // Default shop location coordinates / query - easily customizable
 const SHOP_LOCATION = {
@@ -124,7 +125,6 @@ const handleChange = (field, value) => {
   const rawPhoneLines = t('contact.phone.lines', { returnObjects: true })
   const phoneLines = Array.isArray(rawPhoneLines) ? rawPhoneLines : [t('contact.phone.value')].filter(Boolean)
   const emailValue = t('contact.email.value')
-  const infoText = t('contact.info.text')
   const titleText = t('contact.title')
 
   return (
@@ -268,19 +268,29 @@ const handleChange = (field, value) => {
               </p>
             </div>
 
-            {/* Bottom: Paragraph text */}
-            <div style={{ marginTop: '24px', maxWidth: '490px' }}>
-              <p
-                style={{
-                  fontSize: '18px',
-                  fontWeight: 500,
-                  letterSpacing: '-0.03em',
-                  lineHeight: '1.25',
-                  color: '#000',
-                }}
+            {/* Bottom: Enamad & Devara Trust Seals */}
+            <div className="flex items-center justify-center md:justify-start gap-4 flex-wrap" style={{ marginTop: '24px' }}>
+              <a
+                referrerPolicy="origin"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://trustseal.enamad.ir/?id=9483346&Code=KWStHJkCKKjcq05vybww0o9M0XGrN41k"
+                className="inline-block"
               >
-                {infoText}
-              </p>
+                <img
+                  referrerPolicy="origin"
+                  src="https://trustseal.enamad.ir/logo.aspx?id=9483346&Code=KWStHJkCKKjcq05vybww0o9M0XGrN41k"
+                  alt="نماد اعتماد الکترونیکی (اینماد)"
+                  className="h-[100px] w-auto object-contain"
+                  style={{ cursor: 'pointer' }}
+                  code="KWStHJkCKKjcq05vybww0o9M0XGrN41k"
+                />
+              </a>
+              <img
+                src={devaraLogo}
+                alt="Devara"
+                className="h-[100px] w-auto object-contain"
+              />
             </div>
           </div>
 

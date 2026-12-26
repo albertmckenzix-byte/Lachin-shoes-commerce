@@ -57,16 +57,25 @@ export default function ProductCard({ product, variant = 'default' }) {
             />
           </button>
         </div>
-        <h3
-          dir="ltr"
-          className="mt-[14px] text-[13px] sm:text-[14px] font-semibold uppercase tracking-[0.01em] text-black truncate text-center"
-        >
-          {displayName}
-        </h3>
-        <div className="mt-[6px] flex items-center justify-center gap-2">
-          <span className="text-[14px] sm:text-[15px] font-medium text-black">{formatPrice(price)}</span>
+        <div className="mt-[10px] sm:mt-[14px] flex flex-col sm:flex-row sm:flex-wrap items-center sm:items-baseline justify-center gap-x-1.5 gap-y-0.5 text-center">
+          <h3 className="text-[12px] sm:text-[14px] font-normal text-black leading-snug">
+            {product.nameFa || displayName}
+          </h3>
+          {product.nameFa && displayName && (
+            <>
+              <span className="hidden sm:inline text-[#999] text-[12px] sm:text-[13px]" aria-hidden="true">|</span>
+              <span dir="ltr" className="text-[11px] sm:text-[14px] font-bold uppercase tracking-[0.01em] text-black leading-snug">
+                {displayName}
+              </span>
+            </>
+          )}
+        </div>
+        <div className="mt-[6px] flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
+          <span className="text-[12px] sm:text-[15px] font-medium text-black whitespace-nowrap">
+            {formatPrice(price)}
+          </span>
           {oldPrice && (
-            <span className="text-[#8a8a8a] line-through text-[13px] sm:text-[14px]">
+            <span className="text-[#8a8a8a] line-through text-[11px] sm:text-[14px] whitespace-nowrap">
               {formatPrice(oldPrice)}
             </span>
           )}
