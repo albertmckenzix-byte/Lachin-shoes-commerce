@@ -4,36 +4,36 @@ import WhatWeStandFor from '../sections/WhatWeStandFor'
 import FAQ from '../sections/FAQ'
 
 export default function About() {
-  const { t } = useTranslation('about')
+  const { t } = useTranslation()
 
   return (
     <>
       {/* Hero image section */}
       <section
-        className="relative w-full overflow-hidden h-auto md:h-[700px]"
+        className="relative w-full overflow-hidden min-h-[460px] md:h-[700px] flex flex-col justify-between p-5 pt-8 pb-6 md:block md:p-0"
         style={{
-          background: 'linear-gradient(135deg, #F6EFDD 0%, #D9CDB5 100%)',
+          background: 'linear-gradient(135deg, #2b2926 0%, #161513 100%)',
         }}
         dir="rtl"
       >
         <img
           src={aboutBg}
-          alt=""
+          alt={t('about.title')}
           className="absolute inset-0 h-full w-full object-cover object-center z-0"
         />
+        <div className="absolute inset-0 z-[1] bg-gradient-to-b from-black/55 via-black/20 to-black/45 pointer-events-none" />
         <h1
-          className="absolute end-[20px] top-[55px] z-10 font-bold leading-[1] text-black text-end"
+          className="relative md:absolute md:end-[64px] md:top-[55px] z-10 font-bold leading-[1.2] text-white text-start md:text-end drop-shadow-sm"
           style={{
-            fontSize: 'clamp(44px, 5vw, 80px)',
-            letterSpacing: '-0.04em',
+            fontSize: 'clamp(36px, 5vw, 72px)',
           }}
         >
-          {t('title')}
+          {t('about.title')}
         </h1>
-        <div className="relative mx-[16px] w-[calc(100%-32px)] mt-[110px] md:absolute md:mx-0 md:mt-0 md:start-[66px] md:bottom-[66px] md:z-20 md:w-[400px] bg-[rgba(60,56,50,0.78)] backdrop-blur-sm rounded-[4px] pt-[16px] ps-[17px] pb-[20px]">
-          <p className="text-[10px] font-bold uppercase text-white text-start">{t('cardTitle')}</p>
-          <p className="mt-[30px] text-[13px] font-normal text-white text-start" style={{ lineHeight: '20px' }}>
-            {t('cardText')}
+        <div className="relative z-20 mt-20 md:mt-0 w-full md:absolute md:start-[66px] md:bottom-[66px] md:w-[420px] bg-[rgba(28,26,24,0.82)] backdrop-blur-md rounded-[6px] p-5 md:p-6 border border-white/10">
+          <p className="text-[11px] font-bold uppercase text-[#FFC83D] text-start">{t('about.cardTitle')}</p>
+          <p className="mt-3 md:mt-5 text-[13px] md:text-[14px] font-normal text-white/95 text-start leading-[1.85]">
+            {t('about.cardText')}
           </p>
         </div>
       </section>

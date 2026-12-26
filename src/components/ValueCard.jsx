@@ -32,7 +32,7 @@ export default function ValueCard({ value, index }) {
       </div>
 
       {/* Text card - at bottom LEFT (start in RTL) */}
-      <div className="absolute start-[20px] bottom-[20px] z-10 w-[225px] sm:w-[225px] bg-[rgba(236,228,218,0.72)] backdrop-blur-sm rounded-[3px] p-[16px] md:hidden lg:block">
+      <div className="hidden lg:block absolute start-[20px] bottom-[20px] z-10 w-[260px] bg-[rgba(236,228,218,0.85)] backdrop-blur-sm rounded-[3px] p-[16px]">
         <div className="flex items-center gap-[6px]">
           <span className="text-[10px] font-bold uppercase text-black">{title}</span>
           <Star size={12} strokeWidth={1.5} className="text-black flex-shrink-0" />

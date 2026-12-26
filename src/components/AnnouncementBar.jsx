@@ -1,8 +1,8 @@
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 
 export default function AnnouncementBar() {
-  const { t } = useTranslation()
-  const text = t('announcement.freeShipping', { amount: '۵ میلیون تومان' })
+  const { i18n } = useTranslation()
+  const isRTL = i18n.language === 'fa'
 
   return (
     <div
@@ -13,9 +13,13 @@ export default function AnnouncementBar() {
         {Array.from({ length: 10 }).map((_, i) => (
           <span
             key={i}
+            dir={isRTL ? 'rtl' : 'ltr'}
             className="text-[#F5B731] font-bold uppercase text-[12px] sm:text-[11px] ms-[40px] whitespace-nowrap"
           >
-            {text}
+            <Trans
+              i18nKey="announcement.snappPayActive"
+              components={{ 1: <span className="text-[#2F7BFF] mx-1" /> }}
+            />
           </span>
         ))}
       </div>

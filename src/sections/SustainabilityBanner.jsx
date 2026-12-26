@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import sustainabilityBg from '../assets/sustainability.png'
 
 export default function SustainabilityBanner() {
@@ -30,17 +31,15 @@ export default function SustainabilityBanner() {
             {t('sustainability.description')}
           </p>
           <p className="mt-1 md:mt-[30px] text-white text-[8px] md:text-[11px] font-normal leading-[1.35] md:leading-[1.55] text-start line-clamp-3 md:line-clamp-none">
-            I'm a paragraph. Click here to add your own text and edit me. It's easy. Just click
-            "Edit Text" or double click me to add your own content and make changes to the font. I'm a great
-            place for you to tell a story and let your users know a little more about you.
+            {t('sustainability.body')}
           </p>
         </div>
-        <a
-          href="#"
+        <Link
+          to="/about"
           className="inline-flex items-center justify-center w-[78px] md:w-[96px] h-[24px] md:h-[30px] rounded-full border border-white bg-transparent text-white text-[8.5px] md:text-[10px] font-bold uppercase hover:bg-white hover:text-black transition-colors"
         >
           {t('promo.readMore')}
-        </a>
+        </Link>
       </div>
     </section>
   )

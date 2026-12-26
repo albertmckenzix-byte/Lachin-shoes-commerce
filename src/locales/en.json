@@ -1,6 +1,7 @@
 {
   "announcement": {
-    "freeShipping": "FREE SHIPPING ON ALL INTL. ORDERS OVER {{amount}}"
+    "freeShipping": "FREE SHIPPING ON ALL INTL. ORDERS OVER {{amount}}",
+    "snappPayActive": "<1>SnappPay</1> installment payment is now active"
   },
   "brands": {
     "adidas": "Adidas",
@@ -205,7 +206,8 @@
   "sustainability": {
     "headline": "NEW ENERGY, SAME HIGH QUALITY",
     "subhead": "Committed to Sustainability",
-    "description": "WALK WITH US TOWARDS A GREENER PLANET, ONE STEP AT A TIME"
+    "description": "WALK WITH US TOWARDS A GREENER PLANET, ONE STEP AT A TIME",
+    "body": "By choosing durable materials and ergonomic craftsmanship, we ensure every pair of Lachin shoes supports your daily comfort and lasts step after step."
   },
   "allProducts": {
     "breadcrumbHome": "Home",
@@ -242,57 +244,57 @@
   },
   "about": {
     "title": "About Us",
-    "cardTitle": "EMPOWER YOUR ELEGANCE",
-    "cardText": "I'm a paragraph. Click here to add your own text and edit me. It's easy. Just click \"Edit Text\" or double click me to add your own content and make changes to the font. I'm a great place for you to tell a story and let your users know a little more about you."
+    "cardTitle": "LACHIN FOOTWEAR STORE",
+    "cardText": "Lachin Footwear Store in Tabriz specializes in high-quality athletic, running, and everyday sneakers. Our goal is to deliver comfort, durability, and modern style along with accurate sizing guidance and reliable nationwide shipping."
   },
   "values": {
     "title": "WHAT WE STAND FOR",
     "sustainability": {
       "title": "SUSTAINABILITY",
-      "text": "I'm a paragraph. Click here to add your own text and edit me. I'm a great place for you to tell a story and let your users know a little more about you."
+      "text": "Selecting durable materials and long-lasting construction so your footwear stays reliable longer."
     },
     "quality": {
       "title": "QUALITY",
-      "text": "I'm a paragraph. Click here to add your own text and edit me. I'm a great place for you to tell a story and let your users know a little more about you."
+      "text": "Carefully inspecting stitching, cushioning, and outsoles before dispatch so you feel real comfort from the first step."
     },
     "innovation": {
       "title": "INNOVATION",
-      "text": "I'm a paragraph. Click here to add your own text and edit me. I'm a great place for you to tell a story and let your users know a little more about you."
+      "text": "Bringing modern breathability, lightweight cushioning, and ergonomic sneaker design to your everyday movement."
     }
   },
   "faq": {
     "title": "Frequently asked questions",
     "searchPlaceholder": "Looking for something?",
     "tabs": {
-      "general": "General",
-      "setup": "Setting up FAQs"
+      "general": "Orders & Shipping",
+      "setup": "Sizing & Store"
     },
     "general": [
       {
-        "question": "What is an FAQ section?",
-        "answer": "An FAQ section can be used to quickly answer common questions about your business like \"Where do you ship to?\", \"What are your opening hours?\", or \"How can I book a service?\"."
+        "question": "How are orders shipped across Iran?",
+        "answer": "All orders are shipped nationwide via Pishtaz Post or Tipax (cash on delivery for shipping), so you pay the carrier fee upon delivery."
       },
       {
-        "question": "Why do FAQs matter?",
-        "answer": "FAQs help your customers find answers fast and reduce the number of support requests you receive."
+        "question": "How long does delivery take?",
+        "answer": "Orders arrive within 7 to 10 business days after confirmation, and your tracking code will be sent via SMS."
       },
       {
-        "question": "Where can I add my FAQs?",
-        "answer": "You can place your FAQs on any page, such as your homepage, product pages, or a dedicated support page."
+        "question": "How can I track my order?",
+        "answer": "After completing payment via the Shaparak gateway, you receive an order tracking page link, and your postal tracking code is sent once shipped."
       }
     ],
     "setup": [
       {
-        "question": "How do I add a new FAQ?",
-        "answer": "You can add a new FAQ by clicking the \"Add FAQ\" button in the FAQ manager and filling in the question and answer fields."
+        "question": "How do I find my exact shoe size?",
+        "answer": "Use the interactive size guide on each product page to convert your foot length in centimeters to the right EU and US size."
       },
       {
-        "question": "Can I edit existing FAQs?",
-        "answer": "Yes, you can edit any existing FAQ by clicking the edit icon next to it in the FAQ manager."
+        "question": "Can I visit the store in person?",
+        "answer": "Yes! Visit us Saturday to Friday, 10:00 AM – 10:00 PM at Mahestan Shopping Center, No. 3, Shahnaz St, Valman Intersection, Tabriz."
       },
       {
-        "question": "How do I organize my FAQs?",
-        "answer": "You can organize your FAQs by dragging and dropping them into your preferred order in the FAQ manager."
+        "question": "How can I contact support?",
+        "answer": "Reach us via the contact form below or call 0413 5564593 / 09351592825."
       }
     ],
     "noResults": "No questions found."
