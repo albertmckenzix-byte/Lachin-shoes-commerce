@@ -185,6 +185,11 @@ REST_FRAMEWORK = {
         'login': '10/minute',
         'order_create': '10/minute',
         'coupon_check': '20/minute',
+        'captcha': '30/minute',
+        'otp_send': '5/minute',
+        'otp_verify': '10/minute',
+        'customer_register': '5/minute',
+        'customer_login': '10/minute',
     },
 }
 # Production Security Settings

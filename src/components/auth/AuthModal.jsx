@@ -1,6 +1,8 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { X, ArrowRight, Check, ShieldCheck, Zap, Lock, RefreshCw, AlertCircle } from 'lucide-react'
 import { useCustomerAuth } from '../../contexts/CustomerAuthContext'
+import { fetchCaptcha } from '../../api/auth'
+import CaptchaField from './CaptchaField'
 
 export default function AuthModal() {
   const {
@@ -34,7 +36,27 @@ export default function AuthModal() {
   const [passPhone, setPassPhone] = useState('')
   const [password, setPassword] = useState('')
 
+  // CAPTCHA fields
+  const [captchaToken, setCaptchaToken] = useState('')
+  const [captchaImage, setCaptchaImage] = useState('')
+  const [captchaCode, setCaptchaCode] = useState('')
+  const [captchaLoading, setCaptchaLoading] = useState(false)
+
   const otpInputsRef = useRef([])
+
+  const loadCaptcha = useCallback(async () => {
+    setCaptchaLoading(true)
+    setCaptchaCode('')
+    try {
+      const data = await fetchCaptcha()
+      setCaptchaToken(data.token || '')
+      setCaptchaImage(data.image || '')
+    } catch {
+      // Keep previous state empty if fetch fails
+    } finally {
+      setCaptchaLoading(false)
+    }
+  }, [])
 
   // Reset or initialize when modal opens or initial tab changes
   useEffect(() => {
@@ -43,6 +65,7 @@ export default function AuthModal() {
       setOtpStep('phone')
       setError('')
       setOtpDigits(['', '', '', '', ''])
+      loadCaptcha()
       document.body.style.overflow = 'hidden'
     } else {
       document.body.style.overflow = ''
@@ -50,7 +73,14 @@ export default function AuthModal() {
     return () => {
       document.body.style.overflow = ''
     }
-  }, [isAuthModalOpen, authModalTab])
+  }, [isAuthModalOpen, authModalTab, loadCaptcha])
+
+  // Refresh CAPTCHA when switching tabs or when resend becomes available
+  useEffect(() => {
+    if (isAuthModalOpen) {
+      loadCaptcha()
+    }
+  }, [isAuthModalOpen, tab, canResend, loadCaptcha])
 
   // Countdown timer for OTP
   useEffect(() => {
@@ -99,10 +129,11 @@ export default function AuthModal() {
     setError('')
     setLoading(true)
     try {
-      await sendOtp(phone)
+      await sendOtp(phone, captchaToken, captchaCode)
       setOtpStep('verify')
       setCountdown(120)
       setCanResend(false)
+      setCaptchaCode('')
       setTimeout(() => {
         if (otpInputsRef.current[0]) {
           otpInputsRef.current[0].focus()
@@ -110,6 +141,7 @@ export default function AuthModal() {
       }, 100)
     } catch (err) {
       setError(err.message || 'خطا در ارسال کد تأیید')
+      loadCaptcha()
     } finally {
       setLoading(false)
     }
@@ -118,18 +150,24 @@ export default function AuthModal() {
   // Resend OTP
   const handleResendOtp = async () => {
     if (!canResend || loading) return
+    if (!captchaCode.trim()) {
+      setError('لطفاً کد امنیتی را وارد کنید.')
+      return
+    }
     setError('')
     setLoading(true)
     try {
-      await sendOtp(phone)
+      await sendOtp(phone, captchaToken, captchaCode)
       setCountdown(120)
       setCanResend(false)
       setOtpDigits(['', '', '', '', ''])
+      setCaptchaCode('')
       if (otpInputsRef.current[0]) {
         otpInputsRef.current[0].focus()
       }
     } catch (err) {
       setError(err.message || 'خطا در ارسال مجدد کد')
+      loadCaptcha()
     } finally {
       setLoading(false)
     }
@@ -201,9 +239,12 @@ export default function AuthModal() {
         first_name: regFirstName,
         last_name: regLastName,
         password: regPassword,
+        captcha_token: captchaToken,
+        captcha_code: captchaCode,
       })
     } catch (err) {
       setError(err.message || 'خطا در ثبت‌نام')
+      loadCaptcha()
     } finally {
       setLoading(false)
     }
@@ -215,9 +256,10 @@ export default function AuthModal() {
     setError('')
     setLoading(true)
     try {
-      await loginWithPass(passPhone, password)
+      await loginWithPass(passPhone, password, captchaToken, captchaCode)
     } catch (err) {
       setError(err.message || 'شماره موبایل یا کلمه عبور اشتباه است')
+      loadCaptcha()
     } finally {
       setLoading(false)
     }
@@ -371,9 +413,17 @@ export default function AuthModal() {
                       </div>
                     </div>
 
+                    <CaptchaField
+                      image={captchaImage}
+                      code={captchaCode}
+                      onCodeChange={setCaptchaCode}
+                      onRefresh={loadCaptcha}
+                      loading={captchaLoading}
+                    />
+
                     <button
                       type="submit"
-                      disabled={loading || !phone}
+                      disabled={loading || !phone || !captchaCode.trim()}
                       className="w-full h-11 rounded-full bg-black text-white text-xs sm:text-sm font-semibold hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-60 transition-all flex items-center justify-center gap-2 shadow-sm"
                     >
                       {loading ? (
@@ -436,6 +486,15 @@ export default function AuthModal() {
                     </div>
 
                     {/* Resend timer */}
+                    {canResend && (
+                      <CaptchaField
+                        image={captchaImage}
+                        code={captchaCode}
+                        onCodeChange={setCaptchaCode}
+                        onRefresh={loadCaptcha}
+                        loading={captchaLoading}
+                      />
+                    )}
                     <div className="flex items-center justify-between text-xs text-neutral-500 px-1">
                       {canResend ? (
                         <button
@@ -546,6 +605,14 @@ export default function AuthModal() {
                       />
                     </div>
 
+                    <CaptchaField
+                      image={captchaImage}
+                      code={captchaCode}
+                      onCodeChange={setCaptchaCode}
+                      onRefresh={loadCaptcha}
+                      loading={captchaLoading}
+                    />
+
                     <div className="flex items-start gap-2 pt-1 text-[11px] text-neutral-600">
                       <input
                         type="checkbox"
@@ -562,7 +629,7 @@ export default function AuthModal() {
 
                     <button
                       type="submit"
-                      disabled={loading || !regPhone || !regFirstName}
+                      disabled={loading || !regPhone || !regFirstName || !captchaCode.trim()}
                       className="w-full h-11 rounded-full bg-black text-white text-xs sm:text-sm font-semibold hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-60 transition-all flex items-center justify-center gap-2 shadow-sm mt-2"
                     >
                       {loading ? <span>در حال ثبت...</span> : <span>تکمیل ثبت‌نام</span>}
@@ -614,9 +681,17 @@ export default function AuthModal() {
                       />
                     </div>
 
+                    <CaptchaField
+                      image={captchaImage}
+                      code={captchaCode}
+                      onCodeChange={setCaptchaCode}
+                      onRefresh={loadCaptcha}
+                      loading={captchaLoading}
+                    />
+
                     <button
                       type="submit"
-                      disabled={loading || !passPhone || !password}
+                      disabled={loading || !passPhone || !password || !captchaCode.trim()}
                       className="w-full h-11 rounded-full bg-black text-white text-xs sm:text-sm font-semibold hover:bg-neutral-800 active:scale-[0.99] disabled:opacity-60 transition-all flex items-center justify-center gap-2 shadow-sm mt-3"
                     >
                       {loading ? <span>در حال بررسی...</span> : <span>ورود به حساب</span>}

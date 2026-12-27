@@ -26,6 +26,7 @@ from .views import (
     BrandListView,
     ContactMessageCreateView,
     CouponCheckView,
+    CustomerCaptchaView,
     CustomerLogoutView,
     CustomerMeView,
     CustomerOrdersView,
@@ -55,6 +56,7 @@ urlpatterns = [
     path('products/<slug:slug>/', ProductDetailView.as_view(), name='product-detail'),
     path('products/<slug:slug>/reviews/', ProductReviewListCreateView.as_view(), name='product-reviews'),
     # Customer Auth
+    path('auth/captcha/', CustomerCaptchaView.as_view(), name='customer-captcha'),
     path('auth/otp/send/', CustomerSendOtpView.as_view(), name='customer-otp-send'),
     path('auth/otp/verify/', CustomerVerifyOtpView.as_view(), name='customer-otp-verify'),
     path('auth/register/', CustomerRegisterView.as_view(), name='customer-register'),

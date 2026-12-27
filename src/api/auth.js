@@ -1,14 +1,27 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 
-export async function sendOtp(phone) {
+export async function fetchCaptcha() {
+  const res = await fetch(`${API_URL}/api/auth/captcha/`)
+  const data = await res.json()
+  if (!res.ok) {
+    throw new Error(data.error || data.detail || 'خطا در دریافت کد امنیتی')
+  }
+  return data
+}
+
+export async function sendOtp(phone, captchaToken, captchaCode) {
   const res = await fetch(`${API_URL}/api/auth/otp/send/`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ phone }),
+    body: JSON.stringify({
+      phone,
+      captcha_token: captchaToken,
+      captcha_code: captchaCode,
+    }),
   })
   const data = await res.json()
   if (!res.ok) {
-    const errorMsg = data.phone?.[0] || data.error || 'خطا در ارسال کد تأیید'
+    const errorMsg = data.phone?.[0] || data.error || data.detail || 'خطا در ارسال کد تأیید'
     throw new Error(errorMsg)
   }
   return data
@@ -47,15 +60,24 @@ export async function registerCustomer(customerData) {
   return data
 }
 
-export async function passwordLogin(phone, password) {
+export async function passwordLogin(phone, password, captchaToken, captchaCode) {
   const res = await fetch(`${API_URL}/api/auth/login/`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ phone, password }),
+    body: JSON.stringify({
+      phone,
+      password,
+      captcha_token: captchaToken,
+      captcha_code: captchaCode,
+    }),
   })
   const data = await res.json()
   if (!res.ok) {
-    const errorMsg = data.error || data.non_field_errors?.[0] || 'شماره موبایل یا رمز عبور اشتباه است'
+    const errorMsg =
+      data.error ||
+      data.detail ||
+      data.non_field_errors?.[0] ||
+      'شماره موبایل یا رمز عبور اشتباه است'
     throw new Error(errorMsg)
   }
   return data

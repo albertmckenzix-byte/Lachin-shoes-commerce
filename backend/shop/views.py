@@ -865,10 +865,39 @@ class AdminCouponDetailView(APIView):
 # Customer Authentication Views (OTP, Register, Password Login, Profile)
 # =============================================================================
 
+from .services.captcha import create_captcha, verify_captcha
+
+
+def _require_valid_captcha(request):
+    token = request.data.get("captcha_token", "")
+    code = request.data.get("captcha_code", "")
+    ok, err_msg = verify_captcha(token, code)
+    if not ok:
+        return Response(
+            {"error": err_msg, "captchaError": True},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+    return None
+
+
+class CustomerCaptchaView(APIView):
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'captcha'
+
+    def get(self, request):
+        return Response(create_captcha(), status=status.HTTP_200_OK)
+
+
 class CustomerSendOtpView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'otp_send'
 
     def post(self, request):
+        captcha_error = _require_valid_captcha(request)
+        if captcha_error is not None:
+            return captcha_error
         serializer = SendOtpSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -897,6 +926,8 @@ class CustomerSendOtpView(APIView):
 
 class CustomerVerifyOtpView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'otp_verify'
 
     def post(self, request):
         serializer = VerifyOtpSerializer(data=request.data)
@@ -939,8 +970,13 @@ class CustomerVerifyOtpView(APIView):
 
 class CustomerRegisterView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'customer_register'
 
     def post(self, request):
+        captcha_error = _require_valid_captcha(request)
+        if captcha_error is not None:
+            return captcha_error
         serializer = CustomerRegisterSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -972,8 +1008,13 @@ class CustomerRegisterView(APIView):
 
 class CustomerPasswordLoginView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'customer_login'
 
     def post(self, request):
+        captcha_error = _require_valid_captcha(request)
+        if captcha_error is not None:
+            return captcha_error
         serializer = CustomerPasswordLoginSerializer(data=request.data)
         if not serializer.is_valid():
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

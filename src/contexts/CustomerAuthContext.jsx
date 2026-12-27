@@ -66,8 +66,8 @@ export function CustomerAuthProvider({ children }) {
     return res
   }
 
-  const loginWithPass = async (phone, password) => {
-    const res = await passwordLogin(phone, password)
+  const loginWithPass = async (phone, password, captchaToken, captchaCode) => {
+    const res = await passwordLogin(phone, password, captchaToken, captchaCode)
     handleAuthSuccess(res.token, res.customer)
     return res
   }
