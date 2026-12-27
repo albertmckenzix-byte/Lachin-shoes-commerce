@@ -29,10 +29,27 @@ import Favorites from './pages/Favorites'
 import ScrollToTop from './components/ScrollToTop'
 import ErrorBoundary from './components/ErrorBoundary'
 import FootSizeFinderTest from './pages/FootSizeFinderTest'
+import SeoHead from './components/SeoHead'
+
+function NoIndexSeo({ title }) {
+  return (
+    <>
+      <SeoHead title={title} noindex={true} />
+      <Outlet />
+    </>
+  )
+}
 
 function AdminGate() {
   const { token } = useAuth()
-  return token ? <Outlet /> : <Navigate to="/admin/login" replace />
+  return token ? (
+    <>
+      <SeoHead title="پنل مدیریت | کفش لاچین" noindex={true} />
+      <Outlet />
+    </>
+  ) : (
+    <Navigate to="/admin/login" replace />
+  )
 }
 
 function App() {
@@ -50,14 +67,16 @@ function App() {
                     <Route path="/" element={<Home />} />
                     <Route path="/all-products" element={<AllProducts />} />
                     <Route path="/about" element={<About />} />
-                    <Route path="/checkout" element={<Checkout />} />
-                    <Route path="/order-success/:number" element={<OrderSuccess />} />
-                    <Route path="/payment/simulator" element={<PaymentSimulator />} />
                     <Route path="/product/:slug" element={<ProductDetail />} />
-                    <Route path="/favorites" element={<Favorites />} />
-                    <Route path="/foot-size-finder" element={<FootSizeFinderTest />} />
+                    <Route element={<NoIndexSeo title="کفش لاچین" />}>
+                      <Route path="/checkout" element={<Checkout />} />
+                      <Route path="/order-success/:number" element={<OrderSuccess />} />
+                      <Route path="/payment/simulator" element={<PaymentSimulator />} />
+                      <Route path="/favorites" element={<Favorites />} />
+                      <Route path="/foot-size-finder" element={<FootSizeFinderTest />} />
+                    </Route>
                   </Route>
-                  <Route element={<AuthProvider><Outlet /></AuthProvider>}>
+                  <Route element={<AuthProvider><NoIndexSeo title="ورود مدیریت | کفش لاچین" /></AuthProvider>}>
                     <Route path="/admin/login" element={<AdminLoginPage />} />
                     <Route element={<AdminGate />}>
                       <Route element={<AdminLayout />}>

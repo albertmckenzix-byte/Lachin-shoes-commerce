@@ -1,9 +1,11 @@
+import hmac
 import random
 from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.db.models import Avg, Count, Max, Q, Sum
 from django.db.models.functions import Coalesce
 from django.http import HttpResponseRedirect
@@ -40,6 +42,7 @@ from .serializers import (
     BrandSerializer,
     ContactMessageCreateSerializer,
     AdminCouponCreateUpdateSerializer,
+    sanitize_plain_text,
     AdminCouponSerializer,
     AdminCustomerSerializer,
     AdminLoginSerializer,
@@ -365,11 +368,13 @@ class OrderDetailPublicView(APIView):
     """
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'order_detail'
 
     def get(self, request, number):
         token = request.query_params.get("token", "")
         order = get_object_or_404(Order, number=number)
-        if str(order.public_token) != str(token):
+        if not token or not hmac.compare_digest(str(order.public_token), str(token)):
             return Response(status=status.HTTP_404_NOT_FOUND)
         return Response(
             OrderDetailPublicSerializer(order).data
@@ -665,11 +670,13 @@ class PaymentRequestView(APIView):
     """
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'payment_request'
 
     def post(self, request, number):
-        token = request.query_params.get("token") or request.data.get("token")
+        token = request.query_params.get("token") or request.data.get("token") or ""
         order = get_object_or_404(Order, number=number)
-        if str(order.public_token) != str(token):
+        if not token or not hmac.compare_digest(str(order.public_token), str(token)):
             return Response(
                 {"detail": "توکن امنیتی سفارش نامعتبر است."},
                 status=status.HTTP_403_FORBIDDEN,
@@ -693,6 +700,8 @@ class PaymentVerifyView(APIView):
     """
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'payment_verify'
 
     def get(self, request):
         authority = request.query_params.get("Authority", "").strip()
@@ -941,11 +950,22 @@ class CustomerVerifyOtpView(APIView):
             phone=phone, code=code, is_used=False, expires_at__gte=now
         ).first()
         if not otp:
+            fail_key = f"otp_verify_fails:{phone}"
+            fails = cache.get(fail_key, 0) + 1
+            cache.set(fail_key, fails, timeout=120)
+            if fails >= 5:
+                OTPCode.objects.filter(phone=phone, is_used=False).update(is_used=True)
+                cache.delete(fail_key)
+                return Response(
+                    {"error": "تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً کد تأیید جدید دریافت کنید."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
             return Response(
                 {"error": "کد تأیید وارد شده نامعتبر است یا منقضی شده است."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
+        cache.delete(f"otp_verify_fails:{phone}")
         otp.is_used = True
         otp.save(update_fields=["is_used"])
 
@@ -983,10 +1003,13 @@ class CustomerRegisterView(APIView):
         data = serializer.validated_data
         phone = data["phone"]
 
-        user, _ = User.objects.get_or_create(username=phone)
-        if data.get("password"):
-            user.set_password(data["password"])
-            user.save()
+        if User.objects.filter(username=phone).exists():
+            return Response(
+                {"error": "این شماره موبایل قبلاً ثبت شده است. لطفاً از بخش ورود وارد شوید."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        user = User.objects.create_user(username=phone, password=data.get("password") or None)
         token, _ = Token.objects.get_or_create(user=user)
 
         customer, _ = Customer.objects.get_or_create(phone=phone)
@@ -1061,14 +1084,14 @@ class CustomerMeView(APIView):
             )
         for field in ["firstName", "first_name"]:
             if field in request.data:
-                customer.first_name = str(request.data[field]).strip()
+                customer.first_name = sanitize_plain_text(str(request.data[field]))[:100]
         for field in ["lastName", "last_name"]:
             if field in request.data:
-                customer.last_name = str(request.data[field]).strip()
+                customer.last_name = sanitize_plain_text(str(request.data[field]))[:100]
         if "email" in request.data:
-            customer.email = str(request.data["email"]).strip()
+            customer.email = sanitize_plain_text(str(request.data["email"]))[:254]
         if "city" in request.data:
-            customer.city = str(request.data["city"]).strip()
+            customer.city = sanitize_plain_text(str(request.data["city"]))[:100]
         customer.save()
         return Response(CustomerProfileSerializer(customer).data)
 
@@ -1102,6 +1125,12 @@ class CustomerOrdersView(APIView):
 
 class ProductReviewListCreateView(APIView):
     permission_classes = [AllowAny]
+    throttle_scope = 'review_create'
+
+    def get_throttles(self):
+        if self.request.method == 'POST':
+            return [ScopedRateThrottle()]
+        return []
 
     def get(self, request, slug):
         product = get_object_or_404(Product, slug=slug, is_active=True)
@@ -1440,6 +1469,8 @@ class ContactMessageCreateView(APIView):
     4. Sends welcome/confirmation SMS to the Customer.
     """
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'contact'
 
     def post(self, request):
         serializer = ContactMessageCreateSerializer(data=request.data)

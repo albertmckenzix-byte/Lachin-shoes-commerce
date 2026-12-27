@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, Link } from 'react-router-dom'
 import { Heart } from 'lucide-react'
@@ -11,6 +10,8 @@ import ProductAccordion from '../components/product/ProductAccordion'
 import ProductReviews from '../components/product/ProductReviews'
 import RelatedProducts from '../components/product/RelatedProducts'
 import { formatPrice } from '../utils/format'
+import SeoHead from '../components/SeoHead'
+import { getProductImage } from '../utils/productImages'
 
 export default function ProductDetail() {
   const { t, i18n } = useTranslation()
@@ -18,15 +19,6 @@ export default function ProductDetail() {
   const { products, loading, getBySlug } = useProducts()
   const product = getBySlug(slug)
   const isRTL = i18n.language === 'fa'
-
-  useEffect(() => {
-    if (product) {
-      document.title = `${product.name || t(product.nameKey)} | Lachin Shoes`
-    }
-    return () => {
-      document.title = 'Lachin Shoes'
-    }
-  }, [product, t, i18n.language])
 
   if (loading && !product) {
     return (
@@ -60,8 +52,74 @@ export default function ProductDetail() {
     )
   }
 
+  const productTitle = product.nameFa
+    ? `${product.nameFa} | ${product.name || t(product.nameKey)} | کفش لاچین`
+    : `${product.name || t(product.nameKey)} | کفش لاچین`
+  const productImage = getProductImage(product)
+  const productDescription =
+    product.description ||
+    `خرید آنلاین ${product.nameFa || product.name || t(product.nameKey)} با ضمانت کیفیت و ارسال به سراسر کشور از فروشگاه کفش لاچین.`
+  const hasStock = Array.isArray(product.sizes)
+    ? product.sizes.some((s) => (typeof s === 'object' ? (s.stock ?? 0) > 0 : true))
+    : true
+
   return (
     <div className="min-h-screen bg-white" dir={isRTL ? 'rtl' : 'ltr'}>
+      <SeoHead
+        title={productTitle}
+        description={productDescription}
+        canonicalPath={`/product/${product.slug}`}
+        ogType="product"
+        ogImage={productImage}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'Product',
+              name: product.nameFa ? `${product.nameFa} (${product.name})` : product.name,
+              image: productImage ? [productImage] : undefined,
+              description: productDescription,
+              sku: product.slug,
+              brand: {
+                '@type': 'Brand',
+                name: product.brand || 'Lachin Shoes',
+              },
+              offers: {
+                '@type': 'Offer',
+                url: `https://lachinshoes.ir/product/${product.slug}`,
+                priceCurrency: 'IRR',
+                price: Number(product.price || 0) * 10,
+                availability: hasStock
+                  ? 'https://schema.org/InStock'
+                  : 'https://schema.org/OutOfStock',
+              },
+            },
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: 'خانه',
+                  item: 'https://lachinshoes.ir/',
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: 'همه محصولات',
+                  item: 'https://lachinshoes.ir/all-products',
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 3,
+                  name: product.nameFa || product.name || t(product.nameKey),
+                  item: `https://lachinshoes.ir/product/${product.slug}`,
+                },
+              ],
+            },
+          ],
+        }}
+      />
       <main className="max-w-[1600px] mx-auto px-[24px] pt-[32px] pb-[80px]">
         <div className="grid gap-14 lg:grid-cols-[1fr_1fr]">
           <div className="lg:self-start lg:max-w-[460px] w-full lg:mx-auto">

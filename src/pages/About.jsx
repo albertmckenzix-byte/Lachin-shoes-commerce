@@ -2,12 +2,18 @@ import { useTranslation } from 'react-i18next'
 import aboutBg from '../assets/images/about.webp'
 import WhatWeStandFor from '../sections/WhatWeStandFor'
 import FAQ from '../sections/FAQ'
+import SeoHead from '../components/SeoHead'
 
 export default function About() {
   const { t } = useTranslation()
 
   return (
     <>
+      <SeoHead
+        title="درباره کفش لاچین | فروشگاه تخصصی کتونی در تبریز"
+        description="آشنایی با فروشگاه کفش لاچین در تبریز (مرکز خرید مهستان)، ضمانت اصالت و کیفیت کالا، شرایط ارسال با پست پیشتاز و تیپاکس و پاسخ به سوالات متداول."
+        canonicalPath="/about"
+      />
       {/* Hero image section */}
       <section
         className="relative w-full overflow-hidden min-h-[460px] md:h-[700px] flex flex-col justify-between p-5 pt-8 pb-6 md:block md:p-0"

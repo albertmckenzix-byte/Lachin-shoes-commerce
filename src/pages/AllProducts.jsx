@@ -9,6 +9,7 @@ import { formatNumber } from '../utils/format'
 import { searchProducts } from '../utils/search'
 import { useTranslation } from 'react-i18next'
 import { toPersianDigits } from '../utils/toPersianDigits'
+import SeoHead from '../components/SeoHead'
 
 const CATEGORIES = [
   { key: 'all', labelKey: 'allProducts.categories.all' },
@@ -250,9 +251,18 @@ export default function AllProducts() {
 
   const categoryLabelKey = getCategoryLabelKey(category)
   const showCategoryInTitle = category !== 'all'
+  const pageTitle = showCategoryInTitle
+    ? `${t(categoryLabelKey)} | خرید کتونی و کفش اسپرت | کفش لاچین`
+    : 'همه محصولات | خرید آنلاین کتونی و کفش اسپرت | کفش لاچین'
+  const canonicalPath = showCategoryInTitle ? `/all-products?category=${category}` : '/all-products'
 
   return (
     <div className="min-h-screen bg-white pb-20" dir="rtl">
+      <SeoHead
+        title={pageTitle}
+        description="مشاهده و خرید آنلاین جدیدترین مدل‌های کتونی، کفش پیاده‌روی و اسپرت در فروشگاه کفش لاچین با امکان فیلتر سایز، برند و قیمت و پرداخت اقساطی اسنپ‌پی."
+        canonicalPath={canonicalPath}
+      />
       {/* Breadcrumb & Title */}
       <div className="px-[16px] pt-[40px]">
         <nav className="flex items-center gap-[16px] text-[13px] text-black" aria-label={t('allProducts.breadcrumb')}>

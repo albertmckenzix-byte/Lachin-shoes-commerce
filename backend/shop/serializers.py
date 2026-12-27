@@ -4,8 +4,44 @@ import re
 from django.contrib.auth.models import User
 from django.db import transaction
 from django.utils import timezone
+from django.utils.html import strip_tags
 from django.utils.text import slugify
 from rest_framework import serializers
+
+
+_CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+_DANGEROUS_URI_RE = re.compile(r"(javascript|vbscript|data:text/html)\s*:", re.IGNORECASE)
+
+
+def sanitize_plain_text(value):
+    if not isinstance(value, str):
+        return value
+    cleaned = strip_tags(value)
+    cleaned = _CONTROL_CHARS_RE.sub("", cleaned)
+    cleaned = _DANGEROUS_URI_RE.sub("", cleaned)
+    return cleaned.strip()
+
+
+class SanitizedInputMixin:
+    _skip_sanitize_fields = {"password"}
+
+    def _sanitize_value(self, val, key=None):
+        if key in self._skip_sanitize_fields:
+            return val
+        if isinstance(val, str):
+            return sanitize_plain_text(val)
+        if isinstance(val, list):
+            return [self._sanitize_value(item, key) for item in val]
+        if isinstance(val, dict):
+            return {k: self._sanitize_value(v, k) for k, v in val.items()}
+        return val
+
+    def to_internal_value(self, data):
+        if hasattr(data, "items"):
+            sanitized = {k: self._sanitize_value(v, k) for k, v in data.items()}
+        else:
+            sanitized = data
+        return super().to_internal_value(sanitized)
 
 from .models import (
     ContactMessage,
@@ -302,7 +338,7 @@ class OrderItemInputSerializer(serializers.Serializer):
     quantity = serializers.IntegerField(min_value=1, max_value=10)
 
 
-class CreateOrderSerializer(serializers.Serializer):
+class CreateOrderSerializer(SanitizedInputMixin, serializers.Serializer):
     first_name      = serializers.CharField(max_length=100)
     last_name       = serializers.CharField(max_length=100)
     phone           = serializers.CharField(max_length=20)
@@ -698,7 +734,7 @@ class VerifyOtpSerializer(serializers.Serializer):
         return clean
 
 
-class CustomerRegisterSerializer(serializers.Serializer):
+class CustomerRegisterSerializer(SanitizedInputMixin, serializers.Serializer):
     phone = serializers.CharField(max_length=20)
     first_name = serializers.CharField(max_length=100)
     last_name = serializers.CharField(max_length=100)
@@ -755,7 +791,7 @@ class CustomerProfileSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "phone", "created_at"]
 
 
-class CustomerAddressSerializer(serializers.ModelSerializer):
+class CustomerAddressSerializer(SanitizedInputMixin, serializers.ModelSerializer):
     title = serializers.CharField(max_length=50, required=False, default="خانه")
     recipient_name = serializers.CharField(max_length=150, required=True)
     recipient_phone = serializers.CharField(max_length=15, required=True)
@@ -852,7 +888,7 @@ class ProductReviewSerializer(serializers.ModelSerializer):
         ]
 
 
-class CreateProductReviewSerializer(serializers.ModelSerializer):
+class CreateProductReviewSerializer(SanitizedInputMixin, serializers.ModelSerializer):
     name = serializers.CharField(max_length=100, required=False, allow_blank=True)
     title = serializers.CharField(max_length=150, required=False, allow_blank=True)
     comment = serializers.CharField(min_length=3)
@@ -908,7 +944,7 @@ def normalize_iranian_phone(value: str) -> str:
     return digits
 
 
-class ContactMessageCreateSerializer(serializers.Serializer):
+class ContactMessageCreateSerializer(SanitizedInputMixin, serializers.Serializer):
     name = serializers.CharField(max_length=150)
     phone = serializers.CharField(max_length=20)
     message = serializers.CharField(required=False, allow_blank=True, default="")

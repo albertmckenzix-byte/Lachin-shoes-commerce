@@ -174,6 +174,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # https://www.django-rest-framework.org/api-guide/settings/
 
 REST_FRAMEWORK = {
+    'NUM_PROXIES': 1,
     'DEFAULT_AUTHENTICATION_CLASSES': [
         'rest_framework.authentication.TokenAuthentication',
     ],
@@ -190,6 +191,11 @@ REST_FRAMEWORK = {
         'otp_verify': '10/minute',
         'customer_register': '5/minute',
         'customer_login': '10/minute',
+        'contact': '3/minute',
+        'review_create': '5/minute',
+        'order_detail': '20/minute',
+        'payment_request': '10/minute',
+        'payment_verify': '20/minute',
     },
 }
 # Production Security Settings
@@ -201,4 +207,5 @@ CSRF_COOKIE_SECURE = True
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 

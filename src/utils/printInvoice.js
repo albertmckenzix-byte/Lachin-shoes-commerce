@@ -16,6 +16,15 @@ const PAYMENT_STATUS_LABELS = {
   refunded: 'مسترد شده',
 }
 
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 /**
  * Generates an official, print-ready Persian A4 invoice and opens the print dialog.
  * @param {object} order
@@ -29,21 +38,21 @@ export function printOrderInvoice(order) {
   const discountTotal = order.discountTotal ?? (order.discount_total ?? 0)
   const total = order.total ?? Math.max(0, subtotal + shippingFee - discountTotal)
 
-  const orderNumStr = order.orderNumber || (order.number ? `#${toPersianDigits(order.number)}` : `#${order.id}`)
-  const orderDateStr = order.createdAt ? toJalali(order.createdAt) : 'امروز'
-  const custName = order.customer?.name || `${order.customer?.first_name || ''} ${order.customer?.last_name || ''}`.trim() || 'مشتری محترم'
-  const custPhone = order.customer?.phone || '-'
-  const custCity = order.customer?.city || '-'
-  const custAddress = order.customer?.address || `${custCity}`
-  const paymentStatusStr = PAYMENT_STATUS_LABELS[order.paymentStatus || order.payment_status] || order.paymentStatus || 'نامشخص'
-  const orderStatusStr = STATUS_LABELS[order.status] || order.status || 'ثبت شده'
-  const deliveryStr = order.deliveryMethod === 'express' || order.delivery_method === 'express' ? 'تیپاکس (پس‌کرایه)' : 'پست پیشتاز (پس‌کرایه)'
-  const trackingCode = order.transactionId || order.transaction_id || '-'
-  const postalCode = order.customer?.postal_code || order.customer?.zipCode || '-'
+  const orderNumStr = escapeHtml(order.orderNumber || (order.number ? `#${toPersianDigits(order.number)}` : `#${order.id}`))
+  const orderDateStr = escapeHtml(order.createdAt ? toJalali(order.createdAt) : 'امروز')
+  const custName = escapeHtml(order.customer?.name || `${order.customer?.first_name || ''} ${order.customer?.last_name || ''}`.trim() || 'مشتری محترم')
+  const custPhone = escapeHtml(order.customer?.phone || '-')
+  const custCity = escapeHtml(order.customer?.city || '-')
+  const custAddress = escapeHtml(order.customer?.address || `${order.customer?.city || '-'}`)
+  const paymentStatusStr = escapeHtml(PAYMENT_STATUS_LABELS[order.paymentStatus || order.payment_status] || order.paymentStatus || 'نامشخص')
+  const orderStatusStr = escapeHtml(STATUS_LABELS[order.status] || order.status || 'ثبت شده')
+  const deliveryStr = escapeHtml(order.deliveryMethod === 'express' || order.delivery_method === 'express' ? 'تیپاکس (پس‌کرایه)' : 'پست پیشتاز (پس‌کرایه)')
+  const trackingCode = escapeHtml(order.transactionId || order.transaction_id || '-')
+  const postalCode = escapeHtml(order.customer?.postal_code || order.customer?.zipCode || '-')
 
   const rowsHtml = items.map((item, idx) => {
-    const name = item.name || item.product_name || 'کفش'
-    const size = item.size || (item.size_eu ? `EU ${toPersianDigits(item.size_eu)}` : '') || (item.size_us ? `US ${toPersianDigits(item.size_us)}` : '-')
+    const name = escapeHtml(item.name || item.product_name || 'کفش')
+    const size = escapeHtml(item.size || (item.size_eu ? `EU ${toPersianDigits(item.size_eu)}` : '') || (item.size_us ? `US ${toPersianDigits(item.size_us)}` : '-'))
     const qty = Number(item.qty || item.quantity || 1)
     const unitPrice = Number(item.price || item.unit_price || 0)
     const lineTotal = Number(item.lineTotal || item.line_total || (unitPrice * qty))

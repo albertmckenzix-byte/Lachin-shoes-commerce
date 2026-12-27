@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Allow: /all-products
+Allow: /product/
+Allow: /about
+Disallow: /admin
+Disallow: /checkout
+Disallow: /order-success
+Disallow: /payment
+Disallow: /favorites
+
+Sitemap: https://lachinshoes.ir/sitemap.xml

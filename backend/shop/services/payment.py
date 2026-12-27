@@ -39,10 +39,14 @@ def request_payment(order: Order) -> dict[str, Any]:
 
     amount = order.total  # in Tomans
     merchant_id = getattr(settings, "ZARINPAL_MERCHANT_ID", "").strip()
+    is_sandbox = getattr(settings, "ZARINPAL_SANDBOX", True)
+    is_real_prod = (not settings.DEBUG) and (not is_sandbox)
     callback_url = f"{settings.BACKEND_URL}/api/payment/verify/"
 
-    # If no real merchant ID configured or sandbox mock requested, use Simulator
+    # If no real merchant ID configured or sandbox mock requested, use Simulator (dev/sandbox only)
     if not merchant_id or merchant_id.lower() in {"mock", "test", "sandbox"}:
+        if is_real_prod:
+            raise PaymentError("تنظیمات درگاه پرداخت بانکی کامل نیست.", code="gateway_misconfigured")
         authority = f"SIM-{order.number}-{uuid.uuid4().hex[:8]}"
         order.payment_authority = authority
         order.save(update_fields=["payment_authority", "updated_at"])
@@ -151,8 +155,11 @@ def verify_payment(authority: str, status_param: str) -> dict[str, Any]:
             "already_paid": True,
         }
 
-    # Simulated verification
+    # Simulated verification (allowed only in DEBUG or SANDBOX mode)
     if authority.startswith("SIM-"):
+        is_sandbox = getattr(settings, "ZARINPAL_SANDBOX", True)
+        if (not settings.DEBUG) and (not is_sandbox):
+            raise PaymentError("تراکنش شبیه‌سازی‌شده در محیط واقعی مجاز نیست.")
         ref_id = f"REF-{timezone.now().strftime('%Y%m%d')}-{order.number}"
         return _apply_successful_payment(order, ref_id)
 

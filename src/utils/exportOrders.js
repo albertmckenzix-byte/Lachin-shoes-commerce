@@ -180,6 +180,23 @@ export function normalizeOrderForExport(order, index = 0) {
   }
 }
 
+function sanitizeCsvCell(value) {
+  const str = String(value ?? '')
+  if (/^[=+\-@\t\r]/.test(str)) {
+    return `'${str}`
+  }
+  return str
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
 /**
  * Generates an RFC 4180 compliant CSV string with UTF-8 BOM.
  */
@@ -197,7 +214,7 @@ export function generateOrdersCsv(orders) {
         return `"\t${String(val).replace(/"/g, '""')}"`
       }
 
-      return `"${String(val).replace(/"/g, '""')}"`
+      return `"${sanitizeCsvCell(val).replace(/"/g, '""')}"`
     }).join(',')
   })
 
@@ -213,7 +230,7 @@ export function generateOrdersExcelHtml(orders) {
   const rows = orders.map((order, idx) => normalizeOrderForExport(order, idx))
 
   const theadHtml = EXPORT_COLUMNS.map(
-    (col) => `<th style="background-color: #111111; color: #ffffff; padding: 10px; font-weight: bold; border: 1px solid #333333; text-align: center;">${col.label}</th>`
+    (col) => `<th style="background-color: #111111; color: #ffffff; padding: 10px; font-weight: bold; border: 1px solid #333333; text-align: center;">${escapeHtml(col.label)}</th>`
   ).join('')
 
   const tbodyHtml = rows
@@ -221,6 +238,7 @@ export function generateOrdersExcelHtml(orders) {
       const bgColor = idx % 2 === 0 ? '#ffffff' : '#fcfcfc'
       const cells = EXPORT_COLUMNS.map((col) => {
         const val = row[col.key] ?? ''
+        const safeVal = escapeHtml(val)
 
         // Numbers formatted with thousand separators
         if (['subtotal', 'shippingFee', 'discount', 'total'].includes(col.key)) {
@@ -229,14 +247,14 @@ export function generateOrdersExcelHtml(orders) {
 
         // Text cells where leading zeros must be preserved
         if (['phone', 'postalCode', 'orderNumber'].includes(col.key)) {
-          return `<td style="border: 1px solid #e0e0e0; padding: 8px; text-align: center; mso-number-format: '\\@';">${val}</td>`
+          return `<td style="border: 1px solid #e0e0e0; padding: 8px; text-align: center; mso-number-format: '\\@';">${safeVal}</td>`
         }
 
         if (col.key === 'index' || col.key === 'totalQty' || col.key === 'date') {
-          return `<td style="border: 1px solid #e0e0e0; padding: 8px; text-align: center;">${val}</td>`
+          return `<td style="border: 1px solid #e0e0e0; padding: 8px; text-align: center;">${safeVal}</td>`
         }
 
-        return `<td style="border: 1px solid #e0e0e0; padding: 8px; text-align: right;">${val}</td>`
+        return `<td style="border: 1px solid #e0e0e0; padding: 8px; text-align: right;">${safeVal}</td>`
       }).join('')
 
       return `<tr style="background-color: ${bgColor};">${cells}</tr>`
